@@ -385,3 +385,7 @@ class MarksTest(unittest.TestCase):
 class ScanErrorTest(unittest.TestCase):
     def test_is_exception(self):
         self.assertTrue(issubclass(processes.ScanError, Exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

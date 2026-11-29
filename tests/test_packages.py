@@ -230,10 +230,6 @@ class FormatTest(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RpmFilesTest(unittest.TestCase):
     def test_argv(self):
         self.assertEqual(
@@ -315,3 +311,7 @@ class RpmFilesTest(unittest.TestCase):
         self.assertEqual(
             r, {"/usr/sbin/sshd": frozenset({("openssh-server", "0", "9.9p1", "7.el10", "aarch64")})}
         )
+
+
+if __name__ == "__main__":
+    unittest.main()

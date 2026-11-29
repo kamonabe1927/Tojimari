@@ -533,10 +533,6 @@ class SystemHistoryTest(unittest.TestCase):
         m.assert_called_once_with(runner.packages.DNF_USERINSTALLED_ARGV, runner.DNF_TIMEOUT)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class FakeProc:
     """一時ディレクトリに架空の /proc の木を作る。"""
 
@@ -710,3 +706,7 @@ class ScanProcessesTest(unittest.TestCase):
         with mock.patch("tojimari.runner.run_command", return_value="x") as m:
             self.assertEqual(System().rpm_files(), "x")
         m.assert_called_once_with(packages.RPM_FILES_ARGV, runner.RPM_TIMEOUT)
+
+
+if __name__ == "__main__":
+    unittest.main()

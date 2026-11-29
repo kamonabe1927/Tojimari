@@ -580,10 +580,6 @@ class ErrorTest(unittest.TestCase):
                 check.collect(FakeSystem(rpm=text))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def ui_by_name(report):
     return {p["name"]: p for p in report["checks"]["user_installed"]["packages"]}
 
@@ -757,3 +753,7 @@ class RunningTest(unittest.TestCase):
         msg = [n for n in r["notices"] if n["id"] == "running_is_snapshot"][0]["message"]
         self.assertIn("Docker コンテナの中で動いているものには印を付けません。", msg)
         self.assertIn("再起動していないプロセスは、新しい版の印として出ます。", msg)
+
+
+if __name__ == "__main__":
+    unittest.main()
