@@ -6,7 +6,7 @@ from tests import recorded
 from tests.recorded import (
     FakeSystem, SELF_PID, SERVICE_CGROUP, make_proc, make_scan,
 )
-from tojimari import check, history, processes
+from tojimari import check, history, processes, table
 from tojimari.check import CheckError
 from tojimari.runner import CommandError
 
@@ -753,6 +753,169 @@ class RunningTest(unittest.TestCase):
         msg = [n for n in r["notices"] if n["id"] == "running_is_snapshot"][0]["message"]
         self.assertIn("Docker コンテナの中で動いているものには印を付けません。", msg)
         self.assertIn("再起動していないプロセスは、新しい版の印として出ます。", msg)
+
+
+# 出力を固定するための期待値。文言は、定数や .format を使わず、完成した文で書く
+PINNED_MESSAGES = {
+    "not_a_guarantee": "この表示は確認の補助であり、安全であることを示すものではありません。",
+    "scope": (
+        "表示対象は dnf（rpm）で入れたものと重点リストだけです。"
+        "パッケージ管理の外で個別にビルド・配置したもの、"
+        "pip などの言語ごとのパッケージ管理で入れたもの、"
+        "Docker コンテナの中身は表示しません。"
+        "表示されないことを「入っていない」と扱わないでください。"
+    ),
+    "running_is_snapshot": (
+        "「今動いている」はその瞬間の様子です。"
+        "印がないことを「使っていない」と扱わないでください。"
+        "Docker コンテナの中で動いているものには印を付けません。"
+        "印は実行ファイルのパスで付けるため、"
+        "更新した後に再起動していないプロセスは、新しい版の印として出ます。"
+    ),
+    "not_root": (
+        "root なしで実行したため、見えた範囲だけを表示しています。"
+        "sudo を付けて実行することを勧めます。"
+    ),
+    "from_repo_unavailable": (
+        "入れた元のリポジトリを取得できませんでした（理由: dnf コマンドが見つからない）。"
+        "入れた元は表示していません。"
+    ),
+    "running_kernel_not_found": (
+        "動いているカーネルが、rpm の記録にある kernel の版の中に見つかりませんでした。"
+    ),
+    "history_fallback": (
+        "dnf 履歴を読み取れなかったため"
+        "（理由: dnf 履歴のデータベースに書きかけの記録があった"
+        "（dnf が動いている途中の可能性がある））、"
+        "入れた元のリポジトリが anaconda かどうかによる代わりの判定を使いました。"
+        "精度が落ちており、インストール後に更新した OS 標準のパッケージが"
+        "「後から入れたもの」に混ざることがあります。"
+    ),
+    "user_installed_unavailable": (
+        "後から入れたものの一覧を取得できなかったため、確認できませんでした"
+        "（理由: dnf が終了コード 1 で終わった）。"
+        "「後から入れたものは無い」という意味ではありません。"
+    ),
+    "security_updates_cache": (
+        "セキュリティ更新の数は、dnf が手元に持っているリポジトリ情報"
+        "（最後に取得した時点のもの）にもとづいており、最新とは限りません。"
+        "Tojimari はリポジトリ情報を取り直しません。"
+        "最新にするには、先に sudo dnf makecache を実行してください。"
+    ),
+    "security_updates_unavailable": (
+        "リポジトリ情報を確認できなかったため（理由: dnf が 60 秒で終わらなかった）、"
+        "セキュリティ更新があるかどうかは分かりません。"
+        "「更新なし」という意味ではありません。"
+        "dnf が手元にリポジトリ情報を持っていないときは、"
+        "sudo dnf makecache を実行した後に確かめ直せます。"
+    ),
+    "reboot_unknown": (
+        "再起動待ちかどうかを確認できませんでした（理由: 動いているカーネルを取得できなかった）。"
+        "「再起動待ちではない」という意味ではありません。"
+    ),
+    "last_update_unavailable": (
+        "dnf 履歴から最後に更新した日を確認できませんでした"
+        "（理由: dnf 履歴のデータベースが見つからない）。"
+    ),
+    "running_unavailable": (
+        "動いているプロセスを確認できなかったため（理由: /proc を読み取れなかった）、"
+        "今動いているかの印を付けていません。"
+        "「どれも動いていない」という意味ではありません。"
+    ),
+    "running_partial": (
+        "2 個のプロセスは、権限が無くて実行ファイルかルートディレクトリを"
+        "読めなかったため、印のもとにしていません。"
+        "印の無い版の中にも、動いているものがありえます。"
+    ),
+}
+
+
+def pinned(*ids):
+    return [{"id": i, "message": PINNED_MESSAGES[i]} for i in ids]
+
+
+def _pinned_many_problems():
+    security = dict(recorded.SECURITY_DEFAULT)
+    security[None] = CommandError("timeout", timeout=60)
+    return FakeSystem(
+        root=False,
+        dnf=CommandError("not_found"),
+        kernel=None,
+        history=history.HistoryError("busy"),
+        security=security,
+        last_upgrade=history.HistoryError("not_found"),
+        processes=processes.ScanError("x"),
+    )
+
+
+def _pinned_list_and_unreadable():
+    return FakeSystem(
+        root=False,
+        userinstalled=CommandError("exit_status", returncode=1),
+        processes=make_scan(
+            make_proc(10, exe_error="permission"),
+            make_proc(11, root_error="permission"),
+        ),
+    )
+
+
+class NoticesPinnedTest(unittest.TestCase):
+    """check.collect を通した notices の id、文言、並びと、表の [注意] を固定する。"""
+
+    CASES = {
+        "all_ok": (
+            FakeSystem,
+            ["not_a_guarantee", "scope", "running_is_snapshot",
+             "security_updates_cache"],
+        ),
+        "many_problems": (
+            _pinned_many_problems,
+            ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+             "from_repo_unavailable", "running_kernel_not_found",
+             "history_fallback", "security_updates_unavailable", "reboot_unknown",
+             "last_update_unavailable", "running_unavailable"],
+        ),
+        "list_and_unreadable": (
+            _pinned_list_and_unreadable,
+            ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+             "user_installed_unavailable", "security_updates_cache",
+             "running_partial"],
+        ),
+    }
+
+    def test_notices(self):
+        for name, (make, ids) in self.CASES.items():
+            with self.subTest(case=name):
+                r = check.collect(make())
+                self.assertEqual(r["notices"], pinned(*ids))
+
+    def test_table_notes(self):
+        for name, (make, ids) in self.CASES.items():
+            with self.subTest(case=name):
+                r = check.collect(make())
+                lines = table.render_table(r).split("\n")
+                self.assertEqual(lines.count("[注意]"), 1)
+                idx = lines.index("[注意]")
+                self.assertEqual(lines[-1], "")
+                expected = [
+                    "- " + n["message"]
+                    for n in pinned(*ids)
+                    if n["id"] != "not_a_guarantee"
+                ]
+                self.assertEqual(lines[idx + 1 : -1], expected)
+
+    def test_all_ids_covered(self):
+        used = {i for _, ids in self.CASES.values() for i in ids}
+        self.assertEqual(len(used), 14)
+        self.assertEqual(used, set(PINNED_MESSAGES))
+
+    def test_root_kernel_not_found_direction(self):
+        r = check.collect(FakeSystem(root=True, kernel=None))
+        self.assertEqual(
+            notice_ids(r),
+            ["not_a_guarantee", "scope", "running_is_snapshot",
+             "running_kernel_not_found", "security_updates_cache", "reboot_unknown"],
+        )
 
 
 if __name__ == "__main__":
