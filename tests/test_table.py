@@ -541,10 +541,6 @@ class ControlReplaceTest(unittest.TestCase):
         self.assertEqual(r, before)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def running_report(**kw):
     procs = [
         make_proc(10, exe="/usr/sbin/sshd", cgroup=SERVICE_CGROUP),
@@ -637,3 +633,7 @@ class RunningMarkTest(unittest.TestCase):
         t = table.render_table(running_report())
         for word in ("/usr/sbin", "/usr/bin", "4000", "system.slice", "example.service"):
             self.assertNotIn(word, t)
+
+
+if __name__ == "__main__":
+    unittest.main()
