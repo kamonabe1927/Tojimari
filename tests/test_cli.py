@@ -4,7 +4,7 @@ import unittest
 
 from tests import recorded
 from tests.recorded import FakeSystem
-from tojimari import check, cli, history, table
+from tojimari import check, cli, history, jsonout, table
 from tojimari.runner import CommandError
 
 
@@ -168,6 +168,29 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.bad_chars(out), [])
         line = [l for l in out.split("\n") if l.startswith("動いているカーネル:")][0]
         self.assertIn("\\x1b[2J", line)
+
+    def del_c1_system(self):
+        return FakeSystem(kernel="6.12.0-55.el10.aarch64\x7f\x80\x9b\x9f")
+
+    def test_json_del_c1_escaped(self):
+        code, out, err = run(["check", "--json"], self.del_c1_system())
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(self.bad_chars(out), [])
+        self.assertIn("6.12.0-55.el10.aarch64\\u007f\\u0080\\u009b\\u009f", out)
+        self.assertNotIn("\\x7f", out)
+        data = json.loads(out)
+        self.assertEqual(data, check.collect(self.del_c1_system()))
+        self.assertEqual(data["system"]["running_kernel"],
+                         "6.12.0-55.el10.aarch64\x7f\x80\x9b\x9f")
+        self.assertEqual(out, jsonout.render_json(check.collect(self.del_c1_system())))
+
+    def test_table_del_c1_unchanged(self):
+        code, out, err = run(["check"], self.del_c1_system())
+        self.assertEqual(code, 0)
+        line = [l for l in out.split("\n") if l.startswith("動いているカーネル:")][0]
+        self.assertIn("\\x7f\\x80\\x9b\\x9f", line)
+        self.assertNotIn("\\u007f", out)
 
     def test_bad_args(self):
         for argv in ([], ["unknown"], ["check", "--unknown"]):
