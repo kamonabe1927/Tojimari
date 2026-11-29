@@ -81,19 +81,57 @@ def command_reason(tool: str, err) -> str:
     return f"{tool} を実行できなかった"
 
 
+REASON_KEYS = (
+    "from_repo",
+    "history",
+    "user_installed",
+    "security_updates",
+    "reboot",
+    "last_update",
+    "running",
+)
+
+
+def _check_inputs(is_root, running_kernel_found, reasons, running_unreadable):
+    """呼び出し側の書き間違いを、注意を組み立てる前に例外で止める。
+    例外の文には引数やキーの名前だけを入れ、渡された値は入れない。"""
+    for name, value in (
+        ("is_root", is_root),
+        ("running_kernel_found", running_kernel_found),
+    ):
+        if type(value) is not bool:
+            raise TypeError(f"{name} は bool で渡してください")
+    if not isinstance(reasons, dict):
+        raise TypeError("reasons は dict で渡してください")
+    missing = [k for k in REASON_KEYS if k not in reasons]
+    extra = sorted(str(k) for k in reasons if k not in REASON_KEYS)
+    if missing or extra:
+        raise ValueError(
+            "reasons のキーが合いません"
+            f"（足りない: {', '.join(missing) or 'なし'}、"
+            f"余る: {', '.join(extra) or 'なし'}）"
+        )
+    for key in REASON_KEYS:
+        value = reasons[key]
+        if value is not None and not isinstance(value, str):
+            raise TypeError(f"reasons[{key!r}] は None か str で渡してください")
+    if running_unreadable is not None and (
+        type(running_unreadable) is not int
+    ):
+        raise TypeError("running_unreadable は int か None で渡してください")
+
+
 def build_notices(
+    *,
     is_root: bool,
-    from_repo_problem: str | None,
     running_kernel_found: bool,
-    history_problem: str | None = None,
-    user_installed_problem: str | None = None,
-    security_updates_ok: bool = False,
-    security_updates_problem: str | None = None,
-    reboot_problem: str | None = None,
-    last_update_problem: str | None = None,
-    running_problem: str | None = None,
-    running_unreadable: int = 0,
+    reasons: dict,
+    running_unreadable: int | None,
 ) -> list[dict]:
+    """is_root と running_kernel_found は、問題が無いときに真。
+    reasons は REASON_KEYS のちょうど 7 つのキーを持ち、値は取れたとき None、
+    取れなかったとき理由の文。"""
+    _check_inputs(is_root, running_kernel_found, reasons, running_unreadable)
     notices = [
         {"id": "not_a_guarantee", "message": NOT_A_GUARANTEE},
         {"id": "scope", "message": SCOPE},
@@ -101,68 +139,70 @@ def build_notices(
     ]
     if not is_root:
         notices.append({"id": "not_root", "message": NOT_ROOT})
-    if from_repo_problem is not None:
+    if reasons["from_repo"] is not None:
         notices.append(
             {
                 "id": "from_repo_unavailable",
-                "message": FROM_REPO_UNAVAILABLE.format(reason=from_repo_problem),
+                "message": FROM_REPO_UNAVAILABLE.format(reason=reasons["from_repo"]),
             }
         )
     if not running_kernel_found:
         notices.append(
             {"id": "running_kernel_not_found", "message": RUNNING_KERNEL_NOT_FOUND}
         )
-    if history_problem is not None:
+    if reasons["history"] is not None:
         notices.append(
             {
                 "id": "history_fallback",
-                "message": HISTORY_FALLBACK.format(reason=history_problem),
+                "message": HISTORY_FALLBACK.format(reason=reasons["history"]),
             }
         )
-    if user_installed_problem is not None:
+    if reasons["user_installed"] is not None:
         notices.append(
             {
                 "id": "user_installed_unavailable",
                 "message": USER_INSTALLED_UNAVAILABLE.format(
-                    reason=user_installed_problem
+                    reason=reasons["user_installed"]
                 ),
             }
         )
-    if security_updates_ok:
+    if reasons["security_updates"] is None:
         notices.append(
             {"id": "security_updates_cache", "message": SECURITY_UPDATES_CACHE}
         )
-    if security_updates_problem is not None:
+    else:
         notices.append(
             {
                 "id": "security_updates_unavailable",
                 "message": SECURITY_UPDATES_UNAVAILABLE.format(
-                    reason=security_updates_problem
+                    reason=reasons["security_updates"]
                 ),
             }
         )
-    if reboot_problem is not None:
+    if reasons["reboot"] is not None:
         notices.append(
             {
                 "id": "reboot_unknown",
-                "message": REBOOT_UNKNOWN.format(reason=reboot_problem),
+                "message": REBOOT_UNKNOWN.format(reason=reasons["reboot"]),
             }
         )
-    if last_update_problem is not None:
+    if reasons["last_update"] is not None:
         notices.append(
             {
                 "id": "last_update_unavailable",
-                "message": LAST_UPDATE_UNAVAILABLE.format(reason=last_update_problem),
+                "message": LAST_UPDATE_UNAVAILABLE.format(
+                    reason=reasons["last_update"]
+                ),
             }
         )
-    if running_problem is not None:
+    if reasons["running"] is not None:
         notices.append(
             {
                 "id": "running_unavailable",
-                "message": RUNNING_UNAVAILABLE.format(reason=running_problem),
+                "message": RUNNING_UNAVAILABLE.format(reason=reasons["running"]),
             }
         )
-    if running_unreadable >= 1:
+    if running_unreadable is not None and running_unreadable >= 1:
         notices.append(
             {
                 "id": "running_partial",
