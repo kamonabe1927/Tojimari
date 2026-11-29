@@ -1,11 +1,11 @@
 """引数、出し分け、終了コード。"""
 
 import argparse
-import json
 import sys
 
 from tojimari import runner
 from tojimari.check import CheckError, collect
+from tojimari.jsonout import render_json
 from tojimari.table import render_table
 
 
@@ -33,7 +33,7 @@ def main(argv=None, system=None, stdout=None, stderr=None) -> int:
         return 1
 
     if args.json:
-        output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        output = render_json(report)
     else:
         output = render_table(report)
     stdout.write(output)
