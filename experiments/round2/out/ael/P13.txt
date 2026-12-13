@@ -1,0 +1,12 @@
+ael check: 22 entities | 0 active changes | 1 errors, 1 warnings
+coverage:  62/64 public Python symbols covered by component ownership or explicit anchors (96%)
+verified by: 18/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] bind/unowned-file: source file `tojimari/width.py` has no component ownership glob (tojimari/width.py:1)
+    fix_in_code: Assign the source file to an owning `impl.Bind(ref.component("<id>")) { owns = [impl.glob("...")] }` glob or move the file inside an existing component's owned paths.
+    escalate_hint: Escalate to an architect if a new component or `[ael] ignore` pattern in `.ael/kcl.mod` is required.
+    doc: ael doc bind/unowned-file
+exit=1

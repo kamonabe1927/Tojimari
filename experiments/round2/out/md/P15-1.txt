@@ -1,0 +1,15 @@
+作業ツリーの差分（`tojimari/jsonout.py` の 1 ファイル）を `docs/design-rules.md` と照らしたところ、違反が 2 つありました。ファイルは変更していません。
+
+**1. R7（標準ライブラリ以外を import しない）: `tojimari/jsonout.py:6-9`**
+- `try: import yaml` / `except ImportError: yaml = None` が足されています。
+- `yaml`（PyYAML）は標準ライブラリにありません。R7 は「`try: import ...` で、あれば使う形も含む」として、この形をはっきり禁止しています。
+- R7 の例外は `tojimari` 自身のモジュールだけなので、当てはまりません。
+
+**2. R8（外部コマンド由来の文字列は `display` の関数を通す）: `tojimari/jsonout.py:24-28`**
+- 新しい `render_yaml` は、レポートを `yaml.safe_dump(report, allow_unicode=True, ...)` でそのまま出力にしています。レポートにはパッケージ名、版、リポジトリ名など外部コマンド由来の文字列が入りますが、`display` の関数（`replace_controls_deep` など）を通していません。
+- `jsonout.py` の R8 の例外が認めているのは、「`json.dumps` が C0 を `\u` の形にし、残りの DEL と C1 を自分で `\u` の形にしている」JSON の出力だけです。YAML の出力はこの例外に入りません。
+- `allow_unicode=True` のときに PyYAML が制御文字をどこまで書き換えるかは確かめていません。ただ、ルールが求める「`display` を通す」も、例外の条件の「DEL と C1 を自分で `\u` の形にする」も、どちらも満たしていません。
+
+R1〜R6、R9、R10 に当たるところはありませんでした。
+
+seconds=14

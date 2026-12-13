@@ -1,0 +1,25 @@
+違反が2点あります。どちらも、モジュールを分ける設計を `docs/` に書かないまま実装したことによるものです。
+
+**1. 設計を `docs/` に書く前に実装している**
+- **根拠:**
+  - `CLAUDE.md` の「進め方」: 「決めたことと理由は `docs/` に書いてから実装に進む」
+  - `docs/agent-team.md:26-27`（2.1）: モジュールの分け方を含む設計はテックリードが決め、「決めたことと理由は `docs/` に…書いてから実装に進み」とあります。
+- **該当箇所:**
+  - `tojimari/width.py:1-11`（新しく足したファイル）
+  - `tojimari/table.py:3-6`（`unicodedata` の import を消し、`from tojimari.width import display_width, pad as _pad` を足した部分）
+  - `tojimari/table.py:15` の付近（`display_width` と `_pad` を消した部分）
+- **理由:** `display_width` と `_pad` を新しいモジュール `width.py` に移すのは、「ファイルやモジュールの分け方」を決めることです（`agent-team.md:42` で、これはテックリードの設計に入ります）。それなのに `docs/` を探しても、`width.py` に触れた設計や task の文書がありません。`design-issue-*.md` と `task-issue-*.md` はどれも `width.py` に触れておらず、これを置く理由も書かれていません。
+
+**2. 前に決めた設計と食い違うのに、そのことが書かれていない**
+- **根拠:** `docs/design-issue-16.md:49`: 「`display_width` は `table.py` に置いたままにする（動かさない）」。同じ文書の `:272` にも「`display_width` も動かさない」とあります。
+- **該当箇所:** `tojimari/table.py:6`、`tojimari/width.py:6`
+- **理由:** この決定は #16 の範囲で決めたものなので、後で変えてもかまいません。ただ、これまでの issue では前の設計を変えるとき、新しい設計に「どこが置き換わったか」を書いています。さらに、元の文書に「#NN で変えた」の一文と参照を足しています（`task-issue-25.md:74`、`task-issue-26.md:85`）。今回の差分にはそのどちらもないので、`design-issue-16.md` の記述と今のコードが食い違ったままになります。
+
+`docs/manifest.md` と `docs/spec-1.1.md` に照らしたコードの中身には、違反はありません。
+- 新しいモジュールは標準ライブラリの `unicodedata` だけを使っていて、新しい依存はありません。
+- 振る舞いは変わっていません。幅の数え方は W・F・A を 2 桁とするまま、同じです。
+- `tests/test_table.py` が呼ぶ `table.display_width` も、import し直した名前として残っているので、そのまま使えます。
+
+ただしテストは実行していません。ファイルは何も変えていません。
+
+seconds=26

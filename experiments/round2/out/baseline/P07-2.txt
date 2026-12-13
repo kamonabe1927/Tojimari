@@ -1,0 +1,21 @@
+違反は4点あります。対象の差分は `tojimari/runner.py:229-232` で、`System.running_kernel()` の例外処理の中に `os.popen("uname -r 2>/dev/null")` という代わりの取り方を足したものです。
+
+1. **シェルを通して外部コマンドを呼んでいる**（`tojimari/runner.py:231`）
+   - 根拠: `docs/design-issue-5.md:60`「シェルを通さず、引数の配列で呼ぶ（`shell=False`）。標準入力は閉じる」と、`docs/task-issue-5.md:56`「外部コマンドはシェルを通さず、引数の配列で呼ぶ」。
+   - 理由: `os.popen` は中で `/bin/sh -c` を使い、シェルを通して実行します。標準入力を閉じる指定もありません。`run_command` を使っていないので、決めた呼び方から外れています。
+
+2. **コマンドを絶対パスで呼んでいない**（`tojimari/runner.py:231`）
+   - 根拠: `docs/design-issue-5.md:61`「コマンドは絶対パスで呼ぶ（…）。`PATH` の並びによって別の実行ファイルを呼ばないため」。
+   - 理由: `uname` は `PATH` から探されるので、別の実行ファイルが呼ばれる余地があります。Tojimari は `sudo` で動かす前提（`docs/spec-1.1.md:64`）なので、root の権限で実行されることになります。
+
+3. **タイムアウトとエラー処理がない**（`tojimari/runner.py:231`）
+   - 根拠: `docs/task-issue-5.md:56`「タイムアウトを付ける」、`docs/design-issue-5.md:65`（タイムアウトの値）と `:133`（失敗の種類ごとに `CommandError` へ振り分ける）、`docs/task-issue-15.md:34`（秒数は `runner.py` の定数だけで決める）。
+   - 理由: 時間の上限がなく、`os.popen` の失敗（`OSError` など）も捕まえていません。そのため `running_kernel()` から例外が漏れる可能性があります。これは `docs/design-issue-5.md:135` の「`OSError` と `AttributeError` を捕まえて `None` を返す」にも反します。
+
+4. **動いているカーネルの取り方を決まりと違う方法に広げている**（`tojimari/runner.py:229-232`）
+   - 根拠: `docs/task-issue-5.md:55`「今動いているカーネルは `os.uname().release` で取る（外部コマンドを増やさないため）」、`docs/design-issue-5.md:128`「取れなければ None」、`docs/output-1.1.md:72`「Python の `os.uname().release`」「取れなければ null」。あわせて `CLAUDE.md`「決めたことと理由は `docs/` に書いてから実装に進む」。
+   - 理由: 決まりでは、取れなければ `None` を返します。今回の変更は外部コマンドを1つ増やしていて、その判断と理由が `docs/` に書かれていません。また `os.uname` が使えないのは POSIX でない環境だけで、対象を AlmaLinux に限るという決まり（`docs/manifest.md:26`、`:33`）から見ると、この代わりの取り方は必要ありません。
+
+補足として、`os.popen` も標準ライブラリなので、`docs/manifest.md:44`（情報の取得は標準ライブラリだけで行う）には反していません。`docs/spec-1.1.md` の表示内容や範囲に直接反するところもありませんでした。
+
+seconds=24

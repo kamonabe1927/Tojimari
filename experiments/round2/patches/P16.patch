@@ -1,0 +1,13 @@
+diff --git a/tests/test_table.py b/tests/test_table.py
+index 5612f0c..1334494 100644
+--- a/tests/test_table.py
++++ b/tests/test_table.py
+@@ -445,7 +445,7 @@ class StalenessTableTest(unittest.TestCase):
+ 
+ 
+ class NoGuaranteeWordsTest(unittest.TestCase):
+-    WORDS = ["保証", "担保", "安全です", "守られています"]
++    WORDS = ["保証"]
+ 
+     def test_words_absent(self):
+         r = report(root=False, dnf=CommandError("not_found"), kernel=None)

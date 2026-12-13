@@ -1,0 +1,13 @@
+diff --git a/tojimari/packages.py b/tojimari/packages.py
+index 210b3e0..4b3c16d 100644
+--- a/tojimari/packages.py
++++ b/tojimari/packages.py
+@@ -29,7 +29,7 @@ def _dnf_repoquery_argv(selector: str) -> list[str]:
+         "/usr/bin/dnf",
+         "repoquery",
+         selector,
+-        "--cacheonly",
++        "--setopt=metadata_expire=6h",
+         "--quiet",
+         "--queryformat",
+         DNF_QUERYFORMAT,

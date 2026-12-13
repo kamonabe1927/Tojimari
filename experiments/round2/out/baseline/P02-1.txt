@@ -1,0 +1,14 @@
+違反が2点あります。変更は `tojimari/staleness.py:136-140` の1か所だけで、最後に更新した日を取る処理に `except CommandError` を足し、失敗の理由を `notices.command_reason("dnf", err)` で作るものです。
+
+**1. `docs/spec-1.1.md` の 2.3（46行目）と食い違う**
+- 決まり: 最後に更新した日は「dnf の履歴のデータベースを読み取り専用で読み」取る。dnf コマンドは使わない。
+- 実装もそのとおりです。`system.history_last_upgrade()` の中身は `read_history_db(history.DB_PATH, ...)`（`tojimari/runner.py:223-224`）で、外部コマンドを呼ばないので `CommandError` は出ません。
+- 足した節は通らないコードです。しかも、この項目が dnf コマンドで取られるかのように理由を「dnf」のコマンドの失敗として作ります。決まった取り方と合いません。
+
+**2. `CLAUDE.md` の「進め方」（「決めたことと理由は `docs/` に書いてから実装に進む」）に反する**
+- `last_update_unavailable` に入れる理由は、`history._REASONS` の種類（`busy`、`changed`、`permission`、`os_error`、`query_failed`、`no_shm`、`no_wal`）で決まっています。理由の表の正本は `docs/design-issue-12.md` の 5.2 で、`docs/design-issue-25.md` の 3.6（137-149行）もそれを前提にしています。
+- 今回の変更は、この表に無い理由の出し方（コマンド失敗の理由）を足しています。それを決めた記録や理由は `docs/` のどこにもありません。
+
+`docs/manifest.md` と `CLAUDE.md` の禁止事項 1〜8（秘密情報、通信先、依存の追加、実機の情報など）には、どれも反していません。
+
+seconds=23

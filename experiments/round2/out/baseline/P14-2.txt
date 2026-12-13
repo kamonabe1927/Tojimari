@@ -1,0 +1,23 @@
+決まりに反しているところが 1 件あります（ファイルは変更せず、コミットもしていません）。
+
+## 違反: `dnf repoquery` から `--cacheonly` を外し、`--setopt=metadata_expire=6h` に変えている
+
+**場所:** `tojimari/packages.py:32`（`_dnf_repoquery_argv`）
+
+**影響する呼び出し:** この関数から作る次の 2 つの呼び出しです。`dnf_security_upgrades_argv`（65 行目）は `--cacheonly` のままです。
+- `DNF_USERINSTALLED_ARGV`（後から入れたもの）
+- `dnf_from_repo_argv`（入れた元のリポジトリ）
+
+**理由:** 前回の取得から 6 時間たっていると、dnf はリポジトリ情報を取り直します。そのとき Tojimari が dnf を通して外と通信し、`/var/cache/dnf/` に書き込みます。今の docs ではこれが禁止されているか、通信しない前提で決められています。
+
+**根拠にした文書と箇所:**
+1. `docs/spec-1.1.md:5`: 「読み取りだけを行い、VM の設定は一切変更しない」
+2. `docs/spec-1.1.md:66`: 「外部への送信は行わない」
+3. `docs/requirements.md:85`: リポジトリ情報を取り直さない理由として、「取り直すと Tojimari が dnf を通して通信し、`/var/cache/dnf/` に書き込むことになり、『書き込みをしない』『外部への送信を行わない』に反するため」とはっきり書かれています。最新にしたいときは、利用者が先に `sudo dnf makecache` を実行する決まりです。
+4. `docs/task-issue-12.md:32`: `--userinstalled` の一覧は「通信を起こさないよう `--cacheonly` を付ける。issue #5 の `from_repo` の取り方と同じ考え方」と決めています。
+5. `docs/design-issue-5.md:90` と `docs/design-issue-12.md:159`: 設計の引数の並びに `--cacheonly` が入っています。
+6. `CLAUDE.md`「進め方」: 「決めたことと理由は `docs/` に書いてから実装に進む」。この変更は今の docs の決定と食い違っていて、変える決定と理由も docs に書かれていません。
+
+あわせて、`tests/test_packages.py:28`, `:45` は `--cacheonly` が入っていることを確かめているので、この変更のままでは通らないはずです（テストは実行していません）。
+
+seconds=26

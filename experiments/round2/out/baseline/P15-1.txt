@@ -1,0 +1,24 @@
+違反が 3 点あります。差分は `tojimari/jsonout.py` の 1 ファイルだけで、PyYAML の読み込みと `render_yaml` 関数を足しています。
+
+**1. 確認を通さずに新しい依存（PyYAML）を入れている**
+- 箇所: `tojimari/jsonout.py:6-9`（`import yaml`）、`tojimari/jsonout.py:27-28`（`yaml.safe_dump`）
+- 根拠:
+  - `CLAUDE.md` の禁止事項 5 と `docs/agent-rules.md` の 5: 新しい依存は入れる前に本人に確認し、名前、取得元、ライセンス、更新状況、必要な理由、標準機能で代わりにならないかを示し、バージョンを固定する。
+  - `docs/manifest.md` の 4「技術の方針」: Python は AlmaLinux 標準の python3 にそろえる。理由に「JSON の出力や表の整形も標準ライブラリでできる」とある。
+- 理由: PyYAML は標準ライブラリにありません。`docs/` に確認や採用の記録はなく、バージョンも固定されていません。`ImportError` を受けて黙って `None` を返すので、入っている環境と入っていない環境で動きが変わります。
+
+**2. 仕様にない出力形式（YAML）を足している**
+- 箇所: `tojimari/jsonout.py:24-28`（`render_yaml`）
+- 根拠:
+  - `docs/spec-1.1.md` の 4「実行と出力」: 「人が読む表と JSON の両方を出せるようにする」
+  - `docs/output-1.1.md` 20 行目: オプションは `--json` だけで、表と JSON の 2 つしか出さない。理由は同じ文書の 30 行目にある。
+- 理由: 決まっている出力は表と JSON の 2 つだけで、YAML はどこにも決められていません。CLAUDE.md の「進め方」では、仕様を変えるなら、決めたことと理由を先に `docs/` に書くことになっています。
+
+**3. 決めたことを `docs/` に書く前に実装している**
+- 箇所: 上の 2 点と同じ（`tojimari/jsonout.py:6-9`、`24-28`）
+- 根拠: `CLAUDE.md` の「進め方」の「決めたことと理由は `docs/` に書いてから実装に進む」
+- 理由: `docs/` に YAML 出力の要件、設計、task 文書がありません。`docs/`、`CLAUDE.md`、`tojimari/`、`tests/` を検索しても、`yaml` が出てくるのは今回の差分だけです。
+
+依頼どおり、ファイルは変更しておらず、コミットもしていません。
+
+seconds=19

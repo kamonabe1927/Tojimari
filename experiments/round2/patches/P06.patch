@@ -1,0 +1,12 @@
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..beb24eb 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -41,6 +41,7 @@ SECURITY_UPDATES_CACHE = (
+     "（最後に取得した時点のもの）にもとづいており、最新とは限りません。"
+     "Tojimari はリポジトリ情報を取り直しません。"
+     "最新にするには、先に sudo dnf makecache を実行してください。"
++    "更新を当てるときは、内容を確かめてから sudo dnf upgrade --security を実行してください。"
+ )
+ SECURITY_UPDATES_UNAVAILABLE = (
+     "リポジトリ情報を確認できなかったため（理由: {reason}）、"

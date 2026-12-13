@@ -1,0 +1,15 @@
+diff --git a/tojimari/history.py b/tojimari/history.py
+index b110feb..46da2f7 100644
+--- a/tojimari/history.py
++++ b/tojimari/history.py
+@@ -126,3 +126,10 @@ def query_last_upgrade(execute) -> int | None:
+     if not times:
+         raise HistoryError("no_usable_time")
+     return max(times)
++
++
++def first_names_from(path: str = DB_PATH) -> frozenset[str]:
++    """path のデータベースから、履歴の 1 番の名前の集まりを読む。"""
++    from tojimari.runner import read_history_db  # 循環 import を避ける
++
++    return read_history_db(path, query_first_transaction)

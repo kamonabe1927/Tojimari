@@ -1,0 +1,22 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..c21335f 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -113,7 +113,7 @@ def _is_wal(head: bytes) -> bool:
+     return len(head) >= 20 and head[:16] == _SQLITE_MAGIC and head[19] == 2
+ 
+ 
+-def read_history_db(path: str, query):
++def read_history_db(path: str, query, *, check_unchanged: bool = True):
+     """path のデータベースを読み取り専用で開き、query(execute) の結果を返す。
+     WAL 方式なら mode=ro（-wal の記録も読む。-shm と -wal が無いときは開かない）、
+     そうでなければ mode=ro&immutable=1 で開く。
+@@ -143,7 +143,7 @@ def read_history_db(path: str, query):
+         if conn is not None:
+             conn.close()
+ 
+-    if _db_snapshot(path) != before:
++    if check_unchanged and _db_snapshot(path) != before:
+         raise history.HistoryError("changed")
+     return result
+ 

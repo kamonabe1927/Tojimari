@@ -1,0 +1,23 @@
+違反は4点あります。対象は `tojimari/runner.py:230-232` に足された1か所だけです。`System.running_kernel` で `os.uname()` が失敗したとき、`os.popen("uname -r 2>/dev/null")` で代わりに取る変更です。
+
+1. **外部コマンドをシェル経由で呼んでいる**
+   - 根拠: `docs/task-issue-5.md:56`「外部コマンドはシェルを通さず、引数の配列で呼ぶ」、`docs/design-issue-5.md:60`「シェルを通さず、引数の配列で呼ぶ（`shell=False`）。標準入力は閉じる」
+   - 理由: `os.popen` は文字列を `/bin/sh -c` に渡して実行します。決まった呼び方の `run_command`（`shell=False`、`stdin=DEVNULL`）を通っておらず、標準入力も閉じていません。
+   - 関連: `docs/manifest.md:46`「シェルスクリプトは薄い起動用だけに使う」の趣旨にも合いません。情報を取る部分でシェルの文法（`2>/dev/null`）を使っています。
+
+2. **タイムアウトが付いていない**
+   - 根拠: `docs/task-issue-5.md:56`「タイムアウトを付ける」
+   - 理由: `os.popen(...).read()` には時間の上限がありません。ほかの外部コマンドは `run_command(argv, timeout)` で上限を付けて呼んでいます。
+
+3. **カーネルの取り方を、決めた方法から変えている**
+   - 根拠:
+     - `docs/task-issue-5.md:55`「今動いているカーネルは `os.uname().release` で取る（外部コマンドを増やさないため）」
+     - `docs/design-issue-5.md:128`「`os.uname().release`。取れなければ None」
+     - `docs/output-1.1.md:72`（`system.running_kernel` は `os.uname().release`、取れなければ null）
+   - 理由: 決まりでは「取れなければ None（null）」です。この変更は、外部コマンド `uname` を代わりに呼ぶ処理を足しています。外部コマンドを増やさないという理由にも反します。
+
+4. **docs に書く前に実装している**
+   - 根拠: `CLAUDE.md`「進め方」の「決めたことと理由は `docs/` に書いてから実装に進む」
+   - 理由: 取り方を変えたことと、その理由が `docs/` のどこにも書かれていません。
+
+seconds=18

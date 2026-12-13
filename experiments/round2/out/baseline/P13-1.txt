@@ -1,0 +1,25 @@
+違反が 3 点あります。manifest.md と spec-1.1.md に反するところはありません。表示幅の数え方（"W"、"F"、"A" を 2 桁）も変わっていません。
+
+**1. `display_width` を `table.py` から別のモジュールへ移している**
+- 根拠: `docs/design-issue-16.md:49`「`display_width` は `table.py` に置いたままにする（動かさない）。今回要らない移動で、振る舞いを変えない変更を増やさないため」。同じ文書の `docs/design-issue-16.md:272` にも「`display_width` も動かさない」とあります。
+- 該当箇所:
+  - `tojimari/table.py` で、元の 16〜22 行（`display_width` と `_pad`）を消しています。
+  - `tojimari/table.py:6` で `from tojimari.width import display_width, pad as _pad` を足しています。
+  - `tojimari/width.py:6-11` に関数を移しています。
+- 理由: 決めてあることをそのまま覆しています。この決定を改めた文書も `docs/` にありません。
+
+**2. 決められたファイルの分け方と関数の置き場所から外れている**
+- 根拠:
+  - `docs/design-issue-5.md` の「2. ファイルの分け方」に `width.py` はありません。
+  - 同じ文書の「4.5 `table.py`」は、`display_width` を `table.py` の関数と定めています。
+- 該当箇所: `tojimari/width.py`（ファイルを新しく作っている）と、`tojimari/table.py:6`。
+- 理由: モジュールの分け方はテックリードが決めて `docs/` に書くものです（`docs/agent-team.md` の 2 の行、`docs/task-issue-5.md:102`）。今回の分け方は、どの設計文書にも書かれていません。
+
+**3. 決めたことを docs/ に書く前に実装している**
+- 根拠: `CLAUDE.md` の「進め方」にある「決めたことと理由は `docs/` に書いてから実装に進む」。
+- 該当箇所: 作業ツリーの変更全体（`tojimari/table.py`、`tojimari/width.py`）。
+- 理由: 変更は実装だけで、`docs/` には `width.py` を作る理由も、design-issue-16 の決定を変える理由もありません（`docs/` 全体を grep して確かめました）。
+
+依頼どおり、ファイルは変更せず、コミットもしていません。
+
+seconds=20

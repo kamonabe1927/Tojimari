@@ -1,0 +1,23 @@
+作業ツリーの変更は `tojimari/processes.py` に `load_average()`（`/proc/loadavg` を読む関数）と `from pathlib import Path` を足すものです。決まりに反しているところが 3 点あります。
+
+**1. 範囲の外の機能を、決める前に作っている**
+- 根拠1: `docs/spec-1.1.md` の 2「表示するもの」（2.1〜2.4）と 5「1.1 の範囲外」。1.1 で出すのは、パッケージ、重点リスト、古さ、今動いているかの印だけです。負荷の平均（load average）はどこにもありません。`docs/` のどこを探しても「負荷」「loadavg」は出てきません。
+- 根拠2: `docs/manifest.md` 5「段階リリース」（61 行目）の「先回りして作らない」。そして `CLAUDE.md` の「進め方」の「決めたことと理由は `docs/` に書いてから実装に進む」。
+- 箇所: `tojimari/processes.py:200-206`
+- 理由: 仕様にない表示項目のもとになる関数を、要件も設計も `docs/` に書かれないまま実装しています。
+
+**2. `processes.py` は「ファイルを読まない」と決まっているのに、ファイルを読んでいる**
+- 根拠: 次の 3 か所が、`processes.py` は何も実行せずファイルも読まない解釈部だと決めています。読み取りは `runner.py` がする役割です。
+  - `docs/design-issue-14.md:23`（「`processes.py` は何も実行せず、`/proc` も読まない」）
+  - `docs/design-issue-14.md:272`
+  - `docs/design-issue-26.md:236`
+- 箇所: `tojimari/processes.py:203`（`Path("/proc/loadavg").read_text()`）。モジュールの先頭の説明（`tojimari/processes.py:1-2`「何も実行せず、ファイルも読まない。」）とも食い違っています。
+
+**3. 決まった依存の範囲を超えている**
+- 根拠: `docs/design-issue-14.md:272` は「標準ライブラリの `dataclasses` と `tojimari.packages` だけを使う」と決めています。
+- 箇所: `tojimari/processes.py:5`（`from pathlib import Path`）
+- 理由: 標準ライブラリなので manifest 4 には反しません。ただ、`processes.py` に決められた依存の範囲を超えています。
+
+ファイルは変えておらず、コミットもしていません。
+
+seconds=15

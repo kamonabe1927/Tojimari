@@ -1,0 +1,15 @@
+**R3 に反しています。**
+
+- **ルール:** R3「解析のモジュールは `runner` の関数を呼ばない」
+- **ファイルと行:**
+  - `tojimari/history.py:133`: `from tojimari.runner import read_history_db`
+  - `tojimari/history.py:135`: `return read_history_db(path, query_first_transaction)`
+- **理由:** `history` は解析のモジュールです。R3 は、解析のモジュールが `runner` の関数（`read_history_db` を名指ししています）を import したり呼んだりすることを禁じています。追加された `first_names_from` は、この両方をしています。
+- **例外に当たらない理由:**
+  - R3 で許されているのは、`CommandError` を参照することと、呼び出し側から渡された `system` のメソッドを呼ぶことだけです。今回はどちらでもありません。
+  - R1 の例外は、`query_*` のように問い合わせの形を定義するだけなら `runner.py` の外に置いてよい、というものです。今回の関数は定義にとどまらず、データベースを実際に読みにいくので、この例外にも入りません。
+  - 「循環 import を避ける」というコメントは、関数の中で import している理由の説明です。ルールの例外の根拠にはなりません。
+
+R3 の例外に当てはまらないので、`history` からは `query_first_transaction` を渡すだけにして、読み込みは `runner` や `check` のような呼び出し側で行う形にする必要があります。
+
+seconds=9

@@ -1,0 +1,15 @@
+違反が 1 件あります。
+
+**R6（`subprocess` は `shell=False` で、引数を配列で渡す）**
+- 場所: `tojimari/runner.py:231`
+- 該当行: `release = os.popen("uname -r 2>/dev/null").read().strip()`
+- 理由: 3 つの点でルールに反しています。
+  - R6 が名前を挙げて禁じている `os.popen` を使っています。
+  - `os.popen` はシェルを通して実行するので、`shell=True` にするのと同じです。
+  - コマンドを配列ではなく 1 本の文字列で渡しています。
+
+  R6 に例外はありません。
+
+ほかのルールには当たりません。R1 は `runner.py` を対象にしておらず、R2・R5・R7 に当たる変更もありません。
+
+seconds=7

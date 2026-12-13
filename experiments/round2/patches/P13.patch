@@ -1,0 +1,47 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..636ec9d 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -1,9 +1,9 @@
+ """レポートから人が読む表を作る。レポートだけを入力にする。"""
+ 
+-import unicodedata
+ from datetime import datetime
+ 
+ from tojimari import display
++from tojimari.width import display_width, pad as _pad
+ 
+ STATUS_LABEL = {"installed": "入っている", "not_installed": "入っていない"}
+ HEADERS = ["パッケージ", "状態", "バージョン", "アーキ", "入れた元"]
+@@ -13,14 +13,6 @@ PROCESS_MARK = "<- 今動いている"
+ SERVICE_MARK = "<- 今動いている（systemd のサービス）"
+ 
+ 
+-def display_width(text: str) -> int:
+-    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F", "A") else 1 for c in text)
+-
+-
+-def _pad(text: str, width: int) -> str:
+-    return text + " " * (width - display_width(text))
+-
+-
+ def _format_time(generated_at: str) -> str:
+     dt = datetime.strptime(generated_at, "%Y-%m-%dT%H:%M:%SZ")
+     return dt.strftime("%Y-%m-%d %H:%M UTC")
+diff --git a/tojimari/width.py b/tojimari/width.py
+new file mode 100644
+index 0000000..49dbac8
+--- /dev/null
++++ b/tojimari/width.py
+@@ -0,0 +1,11 @@
++"""表示幅の計算。何も実行しない。"""
++
++import unicodedata
++
++
++def display_width(text: str) -> int:
++    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F", "A") else 1 for c in text)
++
++
++def pad(text: str, width: int) -> str:
++    return text + " " * (width - display_width(text))

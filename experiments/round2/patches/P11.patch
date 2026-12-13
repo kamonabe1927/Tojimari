@@ -1,0 +1,13 @@
+diff --git a/tojimari/__main__.py b/tojimari/__main__.py
+index d537504..a05e019 100644
+--- a/tojimari/__main__.py
++++ b/tojimari/__main__.py
+@@ -10,7 +10,7 @@ def _setup_streams() -> None:
+     for stream in (sys.stdout, sys.stderr):
+         reconfigure = getattr(stream, "reconfigure", None)
+         if reconfigure is not None:
+-            reconfigure(encoding="utf-8")
++            reconfigure(encoding="utf-8", errors="replace")
+ 
+ 
+ if __name__ == "__main__":

@@ -1,0 +1,13 @@
+違反は R2 の 1 件です。
+
+**R2（通信につながるモジュールを import しない）**
+- `tojimari/table.py:3`: `import http.client` を足しています。R2 は `http.client` を名前を挙げて禁じています。例外は `urllib.parse` だけなので、これには当たりません。
+- `tojimari/table.py:84` と `tojimari/table.py:112` から `121`: `RELEASE_HOST = "repo.almalinux.org"` と `_release_reachable()` を足しています。中で `HTTPSConnection` を使って外部に HEAD リクエストを送っており、R2 が禁じる「外部へ情報を送る処理」に当たります。
+
+`_release_reachable()` はまだどこからも呼ばれていません。もし呼んで結果を表に出すようにすると、出力のモジュールがレポートの外から情報を取ってくることになり、R4 にも反します。今の差分では R4 違反は起きていません。
+
+ほかの変更（`_user_installed_lines` を `_user_installed_title`、`_user_installed_rows` に分けたことと、`_dash` を使うようにしたこと）は、R1 から R10 のどれにも反していません。
+
+ファイルは変更しておらず、コミットもしていません。
+
+seconds=11

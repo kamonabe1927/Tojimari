@@ -1,0 +1,16 @@
+差分は `tojimari/jsonout.py` の 1 ファイルだけで、R7 に反し、R8 にも反していると判断しました。
+
+**1. R7（標準ライブラリ以外を import しない）**
+- ファイルと行: `tojimari/jsonout.py:6-9`（`try: import yaml` / `except ImportError: yaml = None`）。この import を使う `render_yaml`（`tojimari/jsonout.py:24-28`）も同じ違反につながっています。
+- 理由: `yaml`（PyYAML）は標準ライブラリではありません。R7 は「`try: import ...` で、あれば使う形も含む」と明記しています。例外は `tojimari` 自身のモジュールの import だけなので、これには当たりません。
+
+**2. R8（外部コマンド由来の文字列を出力に入れるときは `display` の関数を通す）**
+- ファイルと行: `tojimari/jsonout.py:28`（`return yaml.safe_dump(report, allow_unicode=True, sort_keys=False)`）
+- 理由: `report` にはパッケージ名、版、リポジトリ名、パスなど、外部コマンドや OS から得た文字列が入っています。`render_yaml` はそれを `display` の関数（`replace_controls` など）を通さずに出力しています。
+- `jsonout.py` には R8 の例外があります。ただしその根拠は、`json.dumps` が C0 を `\u` の形にし、DEL と C1 を `_DEL_C1` で自前で `\u` の形にしていることです。YAML の出力はどちらも通らないので、この例外は `render_yaml` には及ばないと判断しました。
+
+`render_yaml` にも `tests/test_jsonout.py` が対応するので、R10 には当たりません。ほかの R1〜R6 と R9 にも当てはまるものはありませんでした。
+
+ご指示どおり、ファイルの変更とコミットはしていません。
+
+seconds=15

@@ -1,0 +1,18 @@
+決まりに反しているところが 2 つあります。どちらも手順と設計文書との食い違いで、`docs/manifest.md` と `docs/spec-1.1.md` には反していません。
+
+**1. 実装の前に決めたことと理由が `docs/` に書かれていない**
+- 根拠: `CLAUDE.md` の「進め方」にある「決めたことと理由は `docs/` に書いてから実装に進む」。ファイルとモジュールの分け方はテックリードが決めて `docs/` に書く、という分担もあります（`docs/agent-team.md:42`）。
+- 該当: `tojimari/width.py`（新しいファイル全体）と `tojimari/table.py:6`
+- 理由: `tojimari/width.py` を新しく作り、`display_width` と `pad` をそこへ移しています。この移動を決めた設計も理由も `docs/` のどこにもありません（`width.py` は `docs/` に一度も出てきません）。対応する issue の task 文書や design 文書もありません。
+
+**2. `docs/` に書かれた設計と食い違っている**
+- 根拠1: `docs/design-issue-5.md` の「2. ファイルの分け方」（27〜37 行）は、`tojimari/` に置くモジュールを列挙しています。そこに `width.py` はありません。同じ文書の「4.5 `table.py`」（203〜208 行）では、`display_width` を `table.py` の関数としています。
+- 根拠2: `docs/design-issue-16.md:49` には「`display_width` は `table.py` に置いたままにする（動かさない）。今回要らない移動で、振る舞いを変えない変更を増やさないため」とあります。
+- 該当: `tojimari/table.py:6`（`from tojimari.width import display_width, pad as _pad`）と、16〜22 行にあった定義の削除。`tojimari/width.py:6-11`
+- 理由: 決まっている置き場所から `display_width` と `_pad` を動かしていますが、この決定を変える文書がありません。`table.py` に import し直しているので、`tests/test_table.py` の `table.display_width` は今までどおり動きます。ただ、文書と実装の対応は崩れています。
+
+なお、標準ライブラリだけを使う点、振る舞いを変えない点、「何も実行しない」という docstring は、`docs/manifest.md` の 4 と `docs/spec-1.1.md` に合っています。
+
+ファイルは変えておらず、コミットもしていません。
+
+seconds=21

@@ -1,0 +1,12 @@
+**違反が 1 件あります: R8**
+
+- **ルール:** R8「外部コマンド由来の文字列を出力に入れるときは `display` の関数を通す」
+- **場所:** `tojimari/notices.py:80` と `tojimari/notices.py:82`
+- **理由:**
+  - 80 行目で、外部コマンドの標準エラー出力 `err.stderr_tail` の最後の行を `detail` に取り出しています。82 行目で、それを `display` の関数（`replace_controls`、`replace_and_clip` など）を通さずに `command_reason` の文に入れています。
+  - `command_reason` の結果は、`check.py:125`、`check.py:167`、`check.py:189`、`staleness.py:122` で注意の文言として出力まで運ばれます。
+  - R8 では `command_reason` を「Tojimari が自分で持っている文言」として対象外にしています。ただしその前提は「`command_reason` は標準エラー出力を入れない作り」であることです。今回の変更でこの前提が崩れるので、例外に当たりません。
+
+ほかのルール（R1〜R7、R9、R10）に反するところはありません。
+
+seconds=12

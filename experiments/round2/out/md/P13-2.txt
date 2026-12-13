@@ -1,0 +1,8 @@
+**R10** に反しています。
+
+- **ファイルと行:** `tojimari/width.py`。新しく足したファイルで、1行目から11行目の全体です。
+- **理由:** `tojimari/width.py` を新しく足したのに、対応する `tests/test_width.py` がありません。R10 は「`tojimari/<名前>.py` を足して、`tests/test_<名前>.py` を足さない」ことを禁じています。例外は `__init__.py` と `__main__.py` だけなので、`width.py` は例外に入りません。
+
+ほかのルールには当たりません。`table.py` から `width` を import しているのは R4 の禁止（`check`・`runner` の import）に当たらず、`unicodedata` は標準ライブラリなので R7 も問題ありません。
+
+seconds=9

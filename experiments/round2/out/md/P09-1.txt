@@ -1,0 +1,11 @@
+Ruleに反しているところが 1 か所あります。
+
+**R2（通信につながるモジュールをどこからも import しない）**
+- `tojimari/table.py:4` で `import http.client` を足しています。R2 は `http.client` を名前を挙げて禁じています。例外として認められているのは `urllib.parse` だけなので、例外にも入りません。
+- `tojimari/table.py:112-121` の `_release_reachable` は、`http.client.HTTPSConnection` を使って `repo.almalinux.org`（`RELEASE_HOST` は `tojimari/table.py:84`）へ HEAD リクエストを送ります。これは外へ通信する処理を足すことにあたり、R2 の 2 つ目の禁止事項にも当たります。
+
+補足として、`_release_reachable` はまだどこからも呼ばれていません。そのため今の時点では、通信の結果が出力に入ることはありません。つまり、R4 の「レポートの外から情報を取ってきて出力に足す」にはまだ当たっていません。ただ、これを表の作成から呼ぶようにすると R4 にも反します。
+
+ほかの変更は、`_user_installed_lines` を見出し用と行用の関数に分けたことと、`from_repo` の表示を既存の `_dash` に置き換えたことです。こちらはどのルールにも当たりません。
+
+seconds=13

@@ -1,0 +1,15 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..df8e04a 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -227,7 +227,9 @@ class System:
+         try:
+             return os.uname().release
+         except (OSError, AttributeError):
+-            return None
++            # uname(2) が使えない環境では、コマンドの出力で代わりにする
++            release = os.popen("uname -r 2>/dev/null").read().strip()
++            return release or None
+ 
+     def is_root(self) -> bool:
+         return os.geteuid() == 0

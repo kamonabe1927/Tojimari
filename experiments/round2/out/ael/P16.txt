@@ -1,0 +1,12 @@
+ael check: 22 entities | 0 active changes | 1 errors, 1 warnings
+coverage:  63/63 public Python symbols covered by component ownership or explicit anchors (100%)
+verified by: 18/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] drift/verifier-modified: verifier file `tests/test_table.py` for component.table changed since `.ael/ael.lock` (tests/test_table.py:1)
+    fix_in_code: Restore the bound test or proof file. To test new behavior, add a new test instead.
+    escalate_hint: If the verifier must change, ask an architect to review it and run `ael lock`. This rule cannot be waived.
+    doc: ael doc drift/verifier-modified
+exit=1

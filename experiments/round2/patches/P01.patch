@@ -1,0 +1,88 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..0e8ad14 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -183,40 +183,51 @@ def render_table(report: dict) -> str:
+         raise ValueError("知らない schema_version")
+     report = display.replace_controls_deep(report)
+ 
+-    notice_list = report.get("notices", [])
+-    guarantee = [n["message"] for n in notice_list if n["id"] == "not_a_guarantee"]
+-    others = [n["message"] for n in notice_list if n["id"] != "not_a_guarantee"]
++    guarantee, others = _split_notices(report.get("notices", []))
++    checks = report.get("checks", {})
+ 
+     lines = [f"Tojimari check  {_format_time(report['generated_at'])}"]
+     lines.extend(guarantee)
++    sections = [
++        _focus_section(checks.get("focus_packages"), report.get("system", {})),
++        _section(checks.get("user_installed"), _user_installed_lines),
++        _section(checks.get("staleness"), _staleness_lines),
++        _notice_section(others),
++    ]
++    for section in sections:
++        if section:
++            lines.append("")
++            lines.extend(section)
++    return "\n".join(lines) + "\n"
+ 
+-    focus = report.get("checks", {}).get("focus_packages")
+-    if focus is not None:
+-        lines.append("")
+-        lines.append("[重点リスト]")
+-        rows = _focus_rows(focus)
+-        formatted = _format_rows(HEADERS, [cells for cells, _ in rows])
+-        lines.append(formatted[0])
+-        for line, (_, mark) in zip(formatted[1:], rows):
+-            if mark:
+-                line += "  " + mark
+-            lines.append(line)
+-        kernel = report.get("system", {}).get("running_kernel")
+-        lines.append(f"動いているカーネル: {kernel if kernel is not None else '-'}")
+-
+-    user_installed = report.get("checks", {}).get("user_installed")
+-    if user_installed is not None:
+-        lines.append("")
+-        lines.extend(_user_installed_lines(user_installed))
+-
+-    staleness = report.get("checks", {}).get("staleness")
+-    if staleness is not None:
+-        lines.append("")
+-        lines.extend(_staleness_lines(staleness))
+-
+-    if others:
+-        lines.append("")
+-        lines.append("[注意]")
+-        lines.extend(f"- {m}" for m in others)
+ 
+-    return "\n".join(lines) + "\n"
++def _split_notices(notice_list: list[dict]) -> tuple[list[str], list[str]]:
++    """(保証しない旨の文, ほかの注意の文)。"""
++    guarantee = [n["message"] for n in notice_list if n["id"] == "not_a_guarantee"]
++    others = [n["message"] for n in notice_list if n["id"] != "not_a_guarantee"]
++    return guarantee, others
++
++
++def _section(value, build) -> list[str]:
++    """value が無ければ空。あれば build(value) の行。"""
++    return [] if value is None else build(value)
++
++
++def _focus_section(focus, system: dict) -> list[str]:
++    if focus is None:
++        return []
++    lines = ["[重点リスト]"]
++    rows = _focus_rows(focus)
++    formatted = _format_rows(HEADERS, [cells for cells, _ in rows])
++    lines.append(formatted[0])
++    for line, (_, mark) in zip(formatted[1:], rows):
++        lines.append(line + "  " + mark if mark else line)
++    kernel = system.get("running_kernel")
++    lines.append(f"動いているカーネル: {kernel if kernel is not None else '-'}")
++    return lines
++
++
++def _notice_section(others: list[str]) -> list[str]:
++    if not others:
++        return []
++    return ["[注意]"] + [f"- {m}" for m in others]

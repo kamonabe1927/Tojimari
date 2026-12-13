@@ -1,0 +1,15 @@
+違反が1つあります。対象は `tojimari/staleness.py:136-140` に足された `except CommandError` の分岐です。
+
+**根拠1: `docs/spec-1.1.md` の 2.3「古さ」の 3（46行目）**
+- 仕様では、最後に更新した日は「dnf の履歴のデータベースを読み取り専用で読み」取ると決まっています。dnf コマンドは呼びません。
+- 実装の `system.history_last_upgrade()` は `read_history_db()` で SQLite を読むだけで、外部コマンドを動かしません（`tojimari/runner.py:116-148`、`223-224`）。失敗はすべて `history.HistoryError` として返ります。
+- 足された分岐は、ここで dnf コマンドが失敗しうると扱い、`notices.command_reason("dnf", err)` で「dnf コマンドが見つからない」のような理由を作ります。これは仕様の取り方と合いません。
+- 今のコードでは `CommandError` が起きないので、出力は変わりません。それでも、仕様にない理由が出せる形になっています。
+
+**根拠2: `CLAUDE.md` の「進め方」の「決めたことと理由は `docs/` に書いてから実装に進む」と、`docs/design-issue-25.md` 3.6（149行目）**
+- `last_update_unavailable` に入れる理由は `history.HistoryError` の種類で決まり、その表の正本は design-issue-12.md の 5.2 と決められています。
+- 今回の変更は、この表にない理由（dnf コマンドの失敗）を足しています。それなのに、対応する issue・task・design の文書がありません（`docs/` には変更がありません）。
+
+ファイルは変更しておらず、コミットもしていません。
+
+seconds=24

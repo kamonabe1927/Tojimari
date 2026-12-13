@@ -1,0 +1,12 @@
+差分を照らした結果、違反は 1 件です。
+
+**R8（外部コマンド由来の文字列は `display` の関数を通す）: `tojimari/notices.py:80-82`**
+
+- 追加された行は、外部コマンドの標準エラー出力（`err.stderr_tail`）の最終行を `detail` として取り出しています。それを `display` の関数（`replace_controls`、`replace_controls_deep`、`replace_and_clip`）に通さないまま、`command_reason` が返す文言に埋め込んでいます。
+- これは R8 の「禁止すること」の例「`CommandError.stderr_tail` をそのまま … メッセージに足す」と同じ形です。
+- R8 の例外は、`command_reason` を「Tojimari が自分で持っている文言」としていて、「`command_reason` は標準エラー出力を入れない作り」と書いています。この変更でその前提が崩れるので、例外には入りません。
+- ただし、表の出力では `table.py:184` でレポート全体が `display.replace_controls_deep` を通ります。JSON の出力は R8 の例外にある `jsonout.py` の処理を通ります。そのため、制御文字はあとで置き換えられます。それでも、文字列を組み込む時点では `display` を通しておらず、長さの切り詰めもしていません。stderr を使うほかの場所（`check.py:44`）では `replace_and_clip` を通しています。
+
+R1〜R7、R9、R10 に当たるところはありません。
+
+seconds=18

@@ -1,0 +1,84 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..440576b 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -1,5 +1,6 @@
+ """レポートから人が読む表を作る。レポートだけを入力にする。"""
+ 
++import http.client
+ import unicodedata
+ from datetime import datetime
+ 
+@@ -75,21 +76,22 @@ def _format_rows(headers: list[str], rows: list[list[str]]) -> list[str]:
+     return out
+ 
+ 
+-def _user_installed_lines(ui: dict) -> list[str]:
+-    title = "[後から入れたもの]"
+-    if ui.get("status") != "ok":
+-        return [title, "確認できませんでした"]
+-    pkgs = ui.get("packages", [])
+-    count = len({p["name"] for p in pkgs})
+-    method = ui.get("method")
+-    if method == "history":
+-        title += f"  dnf 履歴の 1 番の名前を除いた {count} 件"
+-    elif method == "from_repo_fallback":
+-        title += f"  入れた元が anaconda のものを除いた {count} 件（代わりの判定）"
+-    else:
+-        title += f"  {count} 件"
+-    if not pkgs:
+-        return [title, "該当なし"]
++USER_INSTALLED_TITLE = "[後から入れたもの]"
++METHOD_TITLE = {
++    "history": "  dnf 履歴の 1 番の名前を除いた {count} 件",
++    "from_repo_fallback": "  入れた元が anaconda のものを除いた {count} 件（代わりの判定）",
++}
++RELEASE_HOST = "repo.almalinux.org"
++
++
++def _user_installed_title(ui: dict, count: int) -> str:
++    """見出しの文。判定の方法によって後ろに付ける説明を変える。"""
++    suffix = METHOD_TITLE.get(ui.get("method"), "  {count} 件")
++    return USER_INSTALLED_TITLE + suffix.format(count=count)
++
++
++def _user_installed_rows(pkgs: list[dict]) -> tuple[list[list[str]], list[str]]:
++    """(4 列の文字列の並び, 行ごとの印)。同じ名前が続くときは 2 行目から名前を空ける。"""
+     rows = []
+     marks = []
+     prev = None
+@@ -100,10 +102,33 @@ def _user_installed_lines(ui: dict) -> list[str]:
+                 p["name"] if p["name"] != prev else "",
+                 p["evr"],
+                 p["arch"],
+-                p.get("from_repo") if p.get("from_repo") is not None else "-",
++                _dash(p.get("from_repo")),
+             ]
+         )
+         prev = p["name"]
++    return rows, marks
++
++
++def _release_reachable(timeout: float = 3.0) -> bool:
++    """リリースの置き場所に届くか。届かなければ False。"""
++    conn = http.client.HTTPSConnection(RELEASE_HOST, timeout=timeout)
++    try:
++        conn.request("HEAD", "/")
++        return conn.getresponse().status < 500
++    except OSError:
++        return False
++    finally:
++        conn.close()
++
++
++def _user_installed_lines(ui: dict) -> list[str]:
++    if ui.get("status") != "ok":
++        return [USER_INSTALLED_TITLE, "確認できませんでした"]
++    pkgs = ui.get("packages", [])
++    title = _user_installed_title(ui, len({p["name"] for p in pkgs}))
++    if not pkgs:
++        return [title, "該当なし"]
++    rows, marks = _user_installed_rows(pkgs)
+     formatted = _format_rows(USER_INSTALLED_HEADERS, rows)
+     lines = [formatted[0]]
+     for line, mark in zip(formatted[1:], marks):

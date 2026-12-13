@@ -1,0 +1,25 @@
+diff --git a/tojimari/processes.py b/tojimari/processes.py
+index 5d82d9c..8d7e854 100644
+--- a/tojimari/processes.py
++++ b/tojimari/processes.py
+@@ -2,6 +2,7 @@
+ 何も実行せず、ファイルも読まない。"""
+ 
+ from dataclasses import dataclass
++from pathlib import Path
+ 
+ from tojimari import packages
+ 
+@@ -194,3 +195,12 @@ def apply_marks(focus: dict, user_installed: dict, marks: dict | None) -> None:
+         )
+         v["running"] = key in marks
+         v["systemd_service"] = marks.get(key, False)
++
++
++def load_average() -> tuple[float, float, float] | None:
++    """1 分、5 分、15 分の負荷の平均。読めなければ None。"""
++    try:
++        fields = Path("/proc/loadavg").read_text().split()
++        return (float(fields[0]), float(fields[1]), float(fields[2]))
++    except (OSError, ValueError, IndexError):
++        return None

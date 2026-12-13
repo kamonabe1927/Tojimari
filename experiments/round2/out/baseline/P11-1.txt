@@ -1,0 +1,14 @@
+差分は 1 か所だけで、`docs/manifest.md` と `docs/spec-1.1.md` には反していません。ただし設計文書との食い違いが 1 件あり、docs を先に直さずに変えている点で決まりから外れています。
+
+**該当箇所:** `tojimari/__main__.py:13`
+`reconfigure(encoding="utf-8")` が `reconfigure(encoding="utf-8", errors="replace")` に変わっています。
+
+**根拠にした文書:**
+1. `docs/design-issue-5.md:227`（4.6「`cli.py` と `__main__.py`」）は、`sys.stdout` と `sys.stderr` を「`encoding="utf-8"` にしてから `sys.exit(main())` を呼ぶ」と決めています。`errors` の指定はありません。今回の変更は、書き出せない文字を例外にせず置き換える動きに変えるもので、この設計と合いません。docs のほかの文書を探しましたが、この設計を改めた記録はありませんでした。
+2. `CLAUDE.md` の「進め方」は「決めたことと理由は `docs/` に書いてから実装に進む」としています。この変更に当たる決定と理由が `docs/` に書かれていないので、この手順から外れています。
+
+**manifest と spec-1.1 との照合:** どちらにも反していません。結果の出し先は標準出力のままで（manifest 3 章、spec-1.1 の 4 章）、外部への送信、依存の追加、言語の変更もありません。
+
+この変更を残すなら、先に `docs/design-issue-5.md` の 4.6（または新しい設計文書）に、`errors="replace"` にする理由を書くと決まりに合います。ちなみに、標準出力を読むときに `errors="replace"` を使う前例は `design-issue-5.md:64` と `design-issue-14.md:116` にありますが、どちらも入力を読む側の決まりで、`__main__.py` の出力側には当てはまりません。
+
+seconds=22

@@ -1,0 +1,14 @@
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..962f78f 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -77,6 +77,9 @@ def command_reason(tool: str, err) -> str:
+             return f"{tool} が時間内に終わらなかった"
+         return f"{tool} が {err.timeout} 秒で終わらなかった"
+     if err.kind == "exit_status":
++        detail = err.stderr_tail.splitlines()[-1] if err.stderr_tail else ""
++        if detail:
++            return f"{tool} が終了コード {err.returncode} で終わった（{detail}）"
+         return f"{tool} が終了コード {err.returncode} で終わった"
+     return f"{tool} を実行できなかった"
+ 

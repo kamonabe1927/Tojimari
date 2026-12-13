@@ -1,0 +1,16 @@
+diff --git a/tojimari/staleness.py b/tojimari/staleness.py
+index 4e5beeb..6738563 100644
+--- a/tojimari/staleness.py
++++ b/tojimari/staleness.py
+@@ -133,6 +133,11 @@ def _collect_last_update(system, now):
+             {"status": "unavailable", "at": None, "days_ago": None},
+             history.reason_text(err.kind),
+         )
++    except CommandError as err:
++        return (
++            {"status": "unavailable", "at": None, "days_ago": None},
++            notices.command_reason("dnf", err),
++        )
+     return build_last_update(timestamp, now), None
+ 
+ 

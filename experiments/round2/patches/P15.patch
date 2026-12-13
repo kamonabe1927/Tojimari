@@ -1,0 +1,27 @@
+diff --git a/tojimari/jsonout.py b/tojimari/jsonout.py
+index 2aaf471..1820455 100644
+--- a/tojimari/jsonout.py
++++ b/tojimari/jsonout.py
+@@ -3,6 +3,11 @@
+ import json
+ import re
+ 
++try:
++    import yaml
++except ImportError:  # 入っていなければ YAML は出さない
++    yaml = None
++
+ _DEL_C1 = re.compile("[\x7f-\x9f]")
+ 
+ 
+@@ -14,3 +19,10 @@ def render_json(report) -> str:
+     """JSON の文字列（末尾に改行 1 つ）を返す。DEL と C1 は `\\u` と 16 進 4 桁の形にする。"""
+     text = json.dumps(report, ensure_ascii=False, indent=2)
+     return _DEL_C1.sub(_escape, text) + "\n"
++
++
++def render_yaml(report) -> str | None:
++    """YAML の文字列を返す。yaml が入っていなければ None。"""
++    if yaml is None:
++        return None
++    return yaml.safe_dump(report, allow_unicode=True, sort_keys=False)

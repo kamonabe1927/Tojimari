@@ -1,0 +1,12 @@
+ael check: 22 entities | 0 active changes | 1 errors, 1 warnings
+coverage:  63/63 public Python symbols covered by component ownership or explicit anchors (100%)
+verified by: 18/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] drift/signature-changed: signature of anchored symbol `NOT_A_GUARANTEE` for component.notices changed since `.ael/ael.lock` in `tojimari/notices.py` (tojimari/notices.py:3)
+    fix_in_code: Restore the expected anchored symbol signature in code or update the contract in `.ael/` if the change is intentional.
+    escalate_hint: Escalate to an architect if a breaking signature change is intentional and `.ael/` contracts should be updated.
+    doc: ael doc drift/signature-changed
+exit=1

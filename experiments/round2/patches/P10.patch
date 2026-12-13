@@ -1,0 +1,25 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..82b4164 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -113,6 +113,11 @@ def _is_wal(head: bytes) -> bool:
+     return len(head) >= 20 and head[:16] == _SQLITE_MAGIC and head[19] == 2
+ 
+ 
++def _ro_uri(path: str, suffix: str) -> str:
++    """sqlite に渡す file: の URI。パスの中の ? や # を逃がす。"""
++    return "file:" + urllib.parse.quote(path, safe="/") + suffix
++
++
+ def read_history_db(path: str, query):
+     """path のデータベースを読み取り専用で開き、query(execute) の結果を返す。
+     WAL 方式なら mode=ro（-wal の記録も読む。-shm と -wal が無いときは開かない）、
+@@ -132,7 +137,7 @@ def read_history_db(path: str, query):
+             raise history.HistoryError("busy")
+         suffix = _URI_IMMUTABLE
+ 
+-    uri = "file:" + urllib.parse.quote(path) + suffix
++    uri = _ro_uri(path, suffix)
+     conn = None
+     try:
+         conn = sqlite3.connect(uri, uri=True, timeout=0)

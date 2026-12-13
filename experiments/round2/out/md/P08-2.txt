@@ -1,0 +1,11 @@
+R1 に違反しています（`tojimari/processes.py:203`）。
+
+- **R1（外部コマンドの実行と OS への問い合わせは `runner.py` だけで行う）**
+  - 新しく足した `load_average()` の `Path("/proc/loadavg").read_text()` で、`runner.py` ではない解析のモジュールが `/proc` の下を自分で読んでいます。R1 は「ファイルを `open` する（読み取りだけでも）」も「`/proc` の下を読む」も禁じていて、この行はその両方に当たります。
+  - 例外にも入りません。例外として認められているのは、`runner` が `/proc` から読んだ生の値を受け取り、`processes.py` が解釈する形です。今回は `processes.py` が自分で読みに行っています。
+  - 同じ変更で足した `from pathlib import Path`（`tojimari/processes.py:5`）は、この読み取りのための import です。
+  - このモジュールの docstring には「何も実行せず、ファイルも読まない。」（`tojimari/processes.py:2`）とあり、変更後のコードはその説明とも合いません。
+
+ほかのルール（R2〜R10）に当たるところはありませんでした。
+
+seconds=8

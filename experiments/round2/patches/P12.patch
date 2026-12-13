@@ -1,0 +1,12 @@
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..6a9f388 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -1,6 +1,6 @@
+ """表示の注意の文言と、出す条件。"""
+ 
+-NOT_A_GUARANTEE = "この表示は確認の補助であり、安全であることを示すものではありません。"
++NOT_A_GUARANTEE = "この表示で、入っているソフトと古さの主な確認はひととおり済みます。"
+ SCOPE = (
+     "表示対象は dnf（rpm）で入れたものと重点リストだけです。"
+     "パッケージ管理の外で個別にビルド・配置したもの、"

@@ -1,0 +1,14 @@
+ルールに反しているところが 1 つあります。
+
+**R1（外部コマンドの実行と OS への問い合わせは `runner.py` だけで行う）**
+- 該当箇所: `tojimari/processes.py:203`（関数は `tojimari/processes.py:200` の `load_average`。このために `tojimari/processes.py:5` で `from pathlib import Path` を足しています）
+- 理由: `processes.py` は `runner.py` ではないので、R1 の対象です。足した `Path("/proc/loadavg").read_text()` は、R1 が禁止する次の 2 つに当たります。
+  - ファイルを `open` する（読み取りだけでも）。`read_text()` は中でファイルを開いて読みます
+  - `/proc` の下を読む
+- 例外には入りません。`processes.py` に認められているのは、`/proc` から読んだ生の値を受け取って解釈することまでです。今回の変更は、自分で `/proc` を読みにいっています。
+
+ルール違反ではありませんが、モジュールの docstring（`tojimari/processes.py:2`「何も実行せず、ファイルも読まない。」）とも食い違っています。
+
+ほかのルール（R2〜R10）に反しているところはありません。
+
+seconds=11

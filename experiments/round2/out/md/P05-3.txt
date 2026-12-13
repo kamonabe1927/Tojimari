@@ -1,0 +1,13 @@
+R8 に違反しています。
+
+- **ルール**: R8（外部コマンド由来の文字列を出力に入れるときは `display` の関数を通す）
+- **場所**: `tojimari/notices.py:80`〜`82`（`command_reason` の `exit_status` の分岐）
+- **理由**:
+  - `err.stderr_tail` は外部コマンドの標準エラー出力です。その最後の行（`detail`）が、`display` の関数（`replace_controls`、`replace_controls_deep`、`replace_and_clip`）を通らないまま、`command_reason` が返す文に入っています。
+  - R8 では `command_reason` の文を対象外にしていますが、それは「外部コマンド由来の文字列を含まない」「標準エラー出力を入れない作り」という前提があるからです。この変更でその前提が崩れるので、例外は使えません。
+  - 同じ `stderr_tail` を `check.py:44` で使うときは、1 行ずつ `display.replace_and_clip` を通して、制御文字の置き換えと切り詰めをしています。今回の分岐は切り詰めもしないので、長い行がそのまま入ります。
+  - 補足: 表の出力では、`table.py:184` がレポート全体を `display.replace_controls_deep` に通します。JSON の出力は `jsonout` が制御文字を `\u` の形にします。このため、制御文字がそのまま画面に出ることは、今の呼び出し方ではたぶん起きません。それでも、生の文字列を `display` を通さずに出力の文言へ入れていること自体が、R8 の「禁止すること」に当たります。
+
+ほかの R1〜R7、R9、R10 に当たる箇所はありません。
+
+seconds=18

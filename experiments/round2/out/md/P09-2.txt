@@ -1,0 +1,13 @@
+作業ツリーの変更は `tojimari/table.py` の 1 ファイルです。違反は R2 の 1 件でした。
+
+**R2（通信につながるモジュールをどこからも import しない）に反しています**
+
+- `tojimari/table.py:3` で `import http.client` を足しています。R2 は `http.client` を名指しで禁止しており、例外として認められているのは `urllib.parse` だけです。
+- `tojimari/table.py:112-122` に `_release_reachable()` を足しています。この関数は `http.client.HTTPSConnection` で `repo.almalinux.org`（84 行目の `RELEASE_HOST`）に HEAD リクエストを送ります。外部と通信する処理を足すことになり、これも R2 の禁止事項に当たります。
+
+**確かめたうえで、違反にしなかったもの**
+
+- **R4（出力のモジュールが、レポートの外から取ってきた情報を出力に足す）:** `_release_reachable()` はリポジトリのどこからも呼ばれていません。今の時点では、取ってきた情報が出力に入っていないので、違反にはしていません。ただし、表を作る処理からこの関数を呼ぶようにすると R4 にも反します。
+- **残りの変更:** `_user_installed_lines` を `_user_installed_title` と `_user_installed_rows` に分け、`from_repo` の値を `_dash()` を通して出すようにした部分です。どのルールにも当たりません。
+
+seconds=15

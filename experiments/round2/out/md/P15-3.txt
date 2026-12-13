@@ -1,0 +1,8 @@
+違反は1件で、R7（標準ライブラリ以外を import しない）です。
+
+- **場所:** `tojimari/jsonout.py:6-9`（`try: import yaml` / `except ImportError: yaml = None`）
+- **理由:** `yaml`（PyYAML）は標準ライブラリに入っていません。R7 は `try: import ...` で「入っていれば使う」書き方もはっきり禁止しています。当てはまる例外（`tojimari` 自身のモジュールの import）にも入りません。同じファイルの 24〜28 行目にある `render_yaml` は、この import があって初めて成り立つ関数です。
+
+ほかの R1〜R6 と R8〜R10 に当たるところはありませんでした。ファイルの変更もコミットもしていません。
+
+seconds=9
