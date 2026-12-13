@@ -4,7 +4,7 @@
 
 - AEL: 0.2.0(`ael init` が作る `.ael/kcl.mod` の edition は v0.13.3)
 - 書いたもの: `.ael/system.k`、`.ael/kcl.mod`、`.ael/ael.lock`(`ael lock` で作成)
-- `ael check`: エラー 0、警告 1(`lint/unverified-invariant`: R6 に確かめるテストがない。下の R6 を参照)。`--strict --depth` でも終了コード 0
+- `ael check`: エラー 0、警告 1(`lint/unverified-invariant`: R6 に確かめるテストがない。下の R6 を参照)。`--strict --depth` でも終了コード 0(※ 2026-12-13 訂正: Antigravity のレビューで、今の状態では R6 の警告のため `--strict` で終了コード 1 になると指摘された。`--strict` は警告でも失敗にするので、こちらが正しい)
 - コンポーネント: `tojimari/` のファイルごとに 1 つ(`runner`、`check`、`cli`(`__main__.py` も含む)、解析 6 つ、出力 3 つ)。解析と出力は、ルールをまとめて付けるための親コンポーネント `analysis`、`output` の下に置いた。全体の親 `tojimari` は `__init__.py` だけを持つ。外部(標準ライブラリ)は `py_subprocess`、`py_sqlite3`、`py_network` の 3 つ
 
 ### ルールごとの書き方と、書けなかった部分
@@ -76,12 +76,14 @@
 ※ `experiments/violations/README.md` の「既存のテスト」の列(Python 3.13 で確認)
 
 - 検出 5 件(V01、V03、V05、V12、V13)、見逃し 8 件、誤検出 0 件
-- 検出したものは、どのファイルの何行目が、どのルール(`reason` に書いた R の番号)に反したかまで 1 行で出る
+- `arch/forbidden-dep` で検出したもの(V01、V03、V05)は、どのファイルの何行目が、どのルール(`reason` に書いた R の番号)に反したかまで 1 行で出る。V12(`bind/missing-verifier`)と V13(`bind/broken-anchor`)は、ルールの番号もソースの行番号も出ない(V13 の行番号は `.ael/system.k` の行)
 
 ### 分かったこと
 
 - **import で表せる境界は確実に検出できる**: V01、V03、V05。親コンポーネントから引き継いだ禁止であることも出る
-- **関数の中身の変更は追わない**: V06、V07、V08、V10 は、不変条件を守るとして `code` に結んだ関数(`System`、`run_command`、`_rpm_failure_message`)や、その関数が使う定数を変えたが、警告も出なかった。`.ael/` をコミットした後でも同じだった。0 章の「確かめきれなかったこと」に書いた `drift/invariant-changed` は、少なくとも既定の `ael check` では出ない。AEL が結んだ関数で見ているのは、引数の形(シグネチャ)と置き場所までと思われる
+- **関数の中身の変更は、今回の結び方では追わなかった**: V06、V07、V08、V10 は、不変条件を守るとして `code` に結んだ関数(`System`、`run_command`、`_rpm_failure_message`)や、その関数が使う定数を変えたが、警告も出なかった。`.ael/` をコミットした後でも同じだった。0 章の「確かめきれなかったこと」に書いた `drift/invariant-changed` は、少なくとも既定の `ael check` では出ない。AEL が `impl.symbol` で結んだ関数で見ているのは、引数の形(シグネチャ)と置き場所までと思われる
+  - 訂正(2026-12-13、Antigravity のレビューから): AEL には、コードの一部を `# @ael-label <名前>` で囲んで `impl.label` で結び、`ael lock` すると、その中身が変わっただけで免除できないエラー(`drift/label-modified`)にする仕組みがある(`ael doc drift/label-modified`)。今回はソースにコメントを足す必要があるため使っていない。使えば V07、V08、V10 は検出できた可能性がある。「AEL は関数の中身を追えない」のではなく、「ソースに印を付けない書き方では追わない」が正しい
+  - `ael doc drift/invariant-changed` によれば、V06、V08、V10 は警告が出る条件を満たしているように見える。出なかった理由(未コミットの変更と `--base HEAD` の関係、0.2.0 の不具合など)は未確認
 - **ファイル単位の禁止の限界がそのまま出た**: V04 は、R3 の例外(`CommandError` の参照)のために `staleness` に禁止を付けられなかった箇所で、見逃した
 - **R7 は書けないので見逃す**: V09
 - **ファイルの消失と移動は検出する**: V12、V13。V13 では、アンカーした関数がどこへ移ったかまで出る
@@ -96,4 +98,6 @@
 ### 残っていること
 
 - Markdown 側の検証 1(とくに V04、V06、V09 と、誤検出を見る V14)
-- `ael check --strict --depth` などのオプションで、V06〜V08、V10 の扱いが変わるか(任意)
+- V06、V08、V10 で `drift/invariant-changed` が出なかった理由を確かめる(パッチをコミットして `--base HEAD~1` で回す、など)
+- `# @ael-label` を使う書き方を、別のブランチで試す(ソースにコメントが入るので、main に入れるかは別に判断する)
+- `--strict` は警告でも失敗にするだけ、`--depth` は設計の助言を出すだけで、今回の検出の数は変わらない(Antigravity が `ael doc` で確認)
