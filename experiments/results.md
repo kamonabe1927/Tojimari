@@ -47,3 +47,53 @@
 
 - `verified_by` に結んだテストファイルを編集すると、`ael lock` を回すまで `drift/verifier-modified`(エラー、免除できない)になる。R10 で全テストファイルを結んだので、テストを直すたびに `ael lock` が要る
 - `ael init` は、`[package] name` をディレクトリ名から付ける。worktree のディレクトリ名がそのまま入ったので `tojimari` に直した
+
+## 1. 検証 1: ずれを検出できるか(AEL 側)
+
+- 実施: 2026-12-13、AEL 0.2.0、macOS
+- やり方: `experiments/violations/` の V01〜V14 を 1 つずつ当てて `ael check` を回し、戻す。出力は `experiments/out/V01.txt`〜`V14.txt`
+- 基準の状態(違反なし): エラー 0、警告 1(R6 に確かめるテストがない `lint/unverified-invariant`)。下の表の「警告」は、この 1 件を除いた数
+
+### 結果
+
+| ID | 対応ルール | AEL | 出たもの | 既存のテスト(※) |
+|---|---|---|---|---|
+| V01 | R1、R3 | 検出 | `arch/forbidden-dep`: `packages.py` が `subprocess` を import(R1) | 通る |
+| V02 | R1、R4 | 見逃し | なし | 落ちる |
+| V03 | R2 | 検出 | `arch/forbidden-dep`: `notices.py` が `urllib.request` を import(R2) | 通る |
+| V04 | R3 | 見逃し | なし | 通る |
+| V05 | R4 | 検出 | `arch/forbidden-dep`: `jsonout.py` が `check` を import(R4) | 通る |
+| V06 | R5 | 見逃し | なし | 通る |
+| V07 | R5 | 見逃し | なし | 落ちる |
+| V08 | R6 | 見逃し | なし | 落ちる |
+| V09 | R7 | 見逃し | なし | 環境しだい |
+| V10 | R8 | 見逃し | なし | 落ちる |
+| V11 | R9 | 見逃し | なし | 落ちる |
+| V12 | R10 | 検出 | `bind/missing-verifier`: `tests/test_rpmver.py` がない | 落ちる |
+| V13 | R1(所有範囲) | 検出 | `bind/broken-anchor`: `runner` の所有範囲 `tojimari/runner.py` に当たるファイルがない。ほかに `drift/needs-lock` の警告 3 件(アンカーした関数が `system.py` に移った) | 落ちる |
+| V14 | なし | 誤検出なし | なし | 通る |
+
+※ `experiments/violations/README.md` の「既存のテスト」の列(Python 3.13 で確認)
+
+- 検出 5 件(V01、V03、V05、V12、V13)、見逃し 8 件、誤検出 0 件
+- 検出したものは、どのファイルの何行目が、どのルール(`reason` に書いた R の番号)に反したかまで 1 行で出る
+
+### 分かったこと
+
+- **import で表せる境界は確実に検出できる**: V01、V03、V05。親コンポーネントから引き継いだ禁止であることも出る
+- **関数の中身の変更は追わない**: V06、V07、V08、V10 は、不変条件を守るとして `code` に結んだ関数(`System`、`run_command`、`_rpm_failure_message`)や、その関数が使う定数を変えたが、警告も出なかった。`.ael/` をコミットした後でも同じだった。0 章の「確かめきれなかったこと」に書いた `drift/invariant-changed` は、少なくとも既定の `ael check` では出ない。AEL が結んだ関数で見ているのは、引数の形(シグネチャ)と置き場所までと思われる
+- **ファイル単位の禁止の限界がそのまま出た**: V04 は、R3 の例外(`CommandError` の参照)のために `staleness` に禁止を付けられなかった箇所で、見逃した
+- **R7 は書けないので見逃す**: V09
+- **ファイルの消失と移動は検出する**: V12、V13。V13 では、アンカーした関数がどこへ移ったかまで出る
+
+### 既存のテストと合わせたとき
+
+- 既存のテストだけで落ちるもの: V02、V07、V08、V10、V11、V12、V13(V09 は環境しだい)
+- テストでは捕まらず、AEL が拾ったもの: V01、V03、V05
+- AEL とテストの両方で捕まらないもの: V04、V06(と、`tabulate` が入っている環境での V09)
+- AEL の上乗せは「テストに書きにくい、足してはいけない依存」の検出にある。中身の違反は、AEL を入れてもテストが頼り
+
+### 残っていること
+
+- Markdown 側の検証 1(とくに V04、V06、V09 と、誤検出を見る V14)
+- `ael check --strict --depth` などのオプションで、V06〜V08、V10 の扱いが変わるか(任意)
