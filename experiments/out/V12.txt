@@ -1,0 +1,14 @@
+ael check: 22 entities | 0 active changes | 1 errors, 1 warnings
+coverage:  63/63 public Python symbols covered by component ownership or explicit anchors (100%)
+verified by: 17/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] bind/missing-verifier: component.rpmver references `verified_by` file `tests/test_rpmver.py`: local file missing
+    near: impl.file("tests/test_runner.py")
+    fix: impl.file("tests/test_runner.py")
+    fix_in_code: Add or restore the missing `impl.Bind(...) { verified_by = [...] }` verifier (`impl.symbol(...)`, `impl.label(...)`, `impl.file(...)`).
+    escalate_hint: Escalate to an architect if the verification strategy for the invariant or measure should change.
+    doc: ael doc bind/missing-verifier
+exit=1

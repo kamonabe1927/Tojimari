@@ -1,0 +1,24 @@
+ael check: 22 entities | 0 active changes | 1 errors, 4 warnings
+coverage:  50/63 public Python symbols covered by component ownership or explicit anchors (79%)
+verified by: 18/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] bind/broken-anchor: component.runner ownership glob `tojimari/runner.py` matches no indexed file (.ael/system.k:47)
+    fix_in_code: Restore the expected source symbol/file/label or update the missing/ambiguous `impl.Bind(...) { code = [...] }` entry so it resolves uniquely within the owning component.
+    escalate_hint: Escalate to an architect if public symbols or `.ael/` anchors need intentional updates.
+    doc: ael doc bind/broken-anchor
+  [WARNING] drift/needs-lock: anchored symbol `System` for component.runner moved from `tojimari/runner.py` to `tojimari/system.py` since `.ael/ael.lock`. Its signature is unchanged. Run `ael lock`. (tojimari/system.py:199)
+    fix_in_code: No code change is needed. The lock does not record this binding yet. Do not edit `.ael/ael.lock` by hand.
+    escalate_hint: Ask an architect to review the binding and run `ael lock`. This rule cannot be waived.
+    doc: ael doc drift/needs-lock
+  [WARNING] drift/needs-lock: anchored symbol `read_history_db` for component.runner moved from `tojimari/runner.py` to `tojimari/system.py` since `.ael/ael.lock`. Its signature is unchanged. Run `ael lock`. (tojimari/system.py:116)
+    fix_in_code: No code change is needed. The lock does not record this binding yet. Do not edit `.ael/ael.lock` by hand.
+    escalate_hint: Ask an architect to review the binding and run `ael lock`. This rule cannot be waived.
+    doc: ael doc drift/needs-lock
+  [WARNING] drift/needs-lock: anchored symbol `run_command` for component.runner moved from `tojimari/runner.py` to `tojimari/system.py` since `.ael/ael.lock`. Its signature is unchanged. Run `ael lock`. (tojimari/system.py:36)
+    fix_in_code: No code change is needed. The lock does not record this binding yet. Do not edit `.ael/ael.lock` by hand.
+    escalate_hint: Ask an architect to review the binding and run `ael lock`. This rule cannot be waived.
+    doc: ael doc drift/needs-lock
+exit=1

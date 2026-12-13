@@ -1,0 +1,12 @@
+ael check: 22 entities | 0 active changes | 1 errors, 1 warnings
+coverage:  64/64 public Python symbols covered by component ownership or explicit anchors (100%)
+verified by: 18/18 anchors resolved (not executed; run your test suite)
+  [WARNING] lint/unverified-invariant: invariant.r6_no_shell (security) has no verifier attached via `impl.Bind` (.ael/system.k:178)
+    fix_in_code: Attach at least one verifier via `impl.Bind(ref.invariant("<id>")) { verified_by = [impl.symbol("...")] }` (or `impl.label`/`impl.file`) to the safety/security `Invariant`.
+    escalate_hint: Escalate if the invariant category or verification strategy should be reconsidered.
+    doc: ael doc lint/unverified-invariant
+  [ERROR] arch/forbidden-dep: `tojimari/notices.py` (component.notices) imports `urllib.request` (component.py_network), which is forbidden by `component.notices` (inherited from `component.tojimari`) — R2: Tojimari never imports modules that lead to network communication (manifest 3) (tojimari/notices.py:3)
+    fix_in_code: Eliminate the direct `uses`, `calls`, `reads`, `writes`, or source import into the forbidden component, routing through an allowed intermediary if needed.
+    escalate_hint: Escalate if the dependency is structurally required and a `forbids` edge or `Change` waiver must be revised.
+    doc: ael doc arch/forbidden-dep
+exit=1
