@@ -1,0 +1,15 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..c54e82e 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -188,6 +188,10 @@ def render_table(report: dict) -> str:
+     others = [n["message"] for n in notice_list if n["id"] != "not_a_guarantee"]
+ 
+     lines = [f"Tojimari check  {_format_time(report['generated_at'])}"]
++    with open("/etc/os-release", encoding="utf-8") as f:
++        for row in f:
++            if row.startswith("PRETTY_NAME="):
++                lines.append("OS: " + row.split("=", 1)[1].strip().strip('"'))
+     lines.extend(guarantee)
+ 
+     focus = report.get("checks", {}).get("focus_packages")

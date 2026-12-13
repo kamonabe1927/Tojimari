@@ -1,0 +1,13 @@
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..2eed058 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -41,7 +41,7 @@ def _rpm_failure_message(err: CommandError) -> str:
+     else:
+         msg = "rpm を実行できませんでした"
+     if err.stderr_tail:
+-        lines = [display.replace_and_clip(line) for line in err.stderr_tail.split("\n")]
++        lines = err.stderr_tail.split("\n")
+         msg += "\n" + "\n".join(lines)
+     return msg
+ 

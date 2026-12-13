@@ -1,0 +1,15 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..1c97770 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -61,8 +61,8 @@ def run_command(argv: list[str], timeout: float) -> str:
+ 
+ 
+ _SQLITE_MAGIC = b"SQLite format 3\x00"
+-_URI_WAL = "?mode=ro"
+-_URI_IMMUTABLE = "?mode=ro&immutable=1"
++_URI_WAL = ""
++_URI_IMMUTABLE = "?immutable=1"
+ 
+ 
+ class _DbSnapshot(NamedTuple):

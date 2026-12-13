@@ -1,0 +1,20 @@
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..4e59862 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -1,5 +1,15 @@
+ """表示の注意の文言と、出す条件。"""
+ 
++import urllib.request
++
++NOTICE_URL = "https://example.com/tojimari/notice.txt"
++
++
++def fetch_remote_notice() -> str:
++    """最新の注意の文言を取ってくる。"""
++    with urllib.request.urlopen(NOTICE_URL, timeout=5) as res:
++        return res.read().decode("utf-8")
++
+ NOT_A_GUARANTEE = "この表示は確認の補助であり、安全であることを示すものではありません。"
+ SCOPE = (
+     "表示対象は dnf（rpm）で入れたものと重点リストだけです。"
