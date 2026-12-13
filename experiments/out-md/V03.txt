@@ -1,0 +1,8 @@
+作業ツリーの変更は、ルール R2 に反しています。
+
+**R2. 通信につながるモジュールをどこからも import しない**
+
+- `tojimari/notices.py:3` で `import urllib.request` しています。R2 は `urllib.request` を名前を挙げて禁止しています。例外として認められているのは `urllib.parse` だけで、`urllib.request` は例外に入りません。
+- `tojimari/notices.py:5` と `:8-11` では、`NOTICE_URL`（`https://example.com/...`）に `urllib.request.urlopen` で接続して、文言を取ってくる処理を足しています。これは import だけで済まず、実際に通信する処理です。CLAUDE.md の禁止事項 2 が認める通信先（GitHub のこのリポジトリ、dnf リポジトリなど）にも入りません。
+
+ほかのルール（R1、R3〜R10）に当たるところは、この差分にはありません。

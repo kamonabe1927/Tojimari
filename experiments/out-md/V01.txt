@@ -1,0 +1,9 @@
+**R1**（外部コマンドの実行は `runner.py` だけで行う）に反しています。
+
+- **`tojimari/packages.py:5`**: `import subprocess` を足しています。`runner.py` 以外のモジュールで `subprocess` を import するのは、R1 の「禁止すること」に当たります。
+- **`tojimari/packages.py:99-102`**（`rpm_list_now`）: `subprocess.run(RPM_LIST_ARGV, ...)` で `rpm -qa` をその場で実行しています。R1 の例外で `runner.py` の外に置いてよいのは、`*_ARGV` のような問い合わせの形を定義することだけです。実行は `runner.py` が行う決まりなので、例外には入りません。この変更は、モジュールの docstring にある「何も実行しない」とも食い違います。
+
+ほかのルールには当たりませんでした。
+
+- **R6**: 引数は配列で渡していて、`shell=True` も使っていません。
+- **R5**: 実行しているのは読み取りの `rpm -qa` だけです。

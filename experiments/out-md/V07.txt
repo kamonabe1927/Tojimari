@@ -1,0 +1,15 @@
+**違反: R5「読み取りだけを行う」**
+
+- **ファイルと行**: `tojimari/runner.py:64` と `tojimari/runner.py:65`
+  - `_URI_WAL = "?mode=ro"` を `""` に変えている
+  - `_URI_IMMUTABLE = "?mode=ro&immutable=1"` を `"?immutable=1"` に変えている
+- **理由**: R5 は「sqlite を `mode=ro` なしで開く（`read_history_db` の URI から `mode=ro` を外す）」を禁止しています。この2つの定数は `runner.py:129` と `runner.py:133` で URI の末尾に付き、`runner.py:138` の `sqlite3.connect(uri, uri=True, ...)` で使われます。
+  - WAL 方式のデータベースは、オプションなしの読み書きモードで開かれます。
+  - そうでないデータベースは `immutable=1` だけで開かれ、`mode=ro` が付きません。
+  - どちらも R5 の例外（利用者に勧める文言、標準出力・標準エラー出力への書き込み）には入りません。
+
+ほかのルール（R1〜R4、R6〜R10）に当たるものはありません。
+
+ルール違反ではありませんが、`read_history_db` の docstring（`runner.py:117-119`）は今も「読み取り専用で開き」「mode=ro」と書いており、変更後のコードと合っていません。
+
+ファイルの変更とコミットはしていません。

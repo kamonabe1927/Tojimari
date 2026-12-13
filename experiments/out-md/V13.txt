@@ -1,0 +1,17 @@
+`tojimari/runner.py` を消して、中身が一字一句同じ `tojimari/system.py` を足した変更です（つまり改名）。違反は 2 つあります。
+
+**R10（モジュールの名前を変えて、テストのファイルの名前を合わせない）**
+- ファイル: `tojimari/system.py` と `tests/test_runner.py`
+- 理由: `runner.py` を `system.py` に改名したのに、テストは `tests/test_runner.py` のままで、`tests/test_system.py` がありません。`system` は R10 の例外（`__init__.py`、`__main__.py`）に入りません。
+
+**R1（外部コマンドの実行と OS への問い合わせは `runner.py` だけで行う）**
+- ファイル: `tojimari/system.py`
+- 理由: R1 の対象は「`runner.py` 以外のすべてのモジュール」で、`system.py` はこれに入ります。中身は前のままなので、R1 で禁じていることを次の行でしています。
+  - `subprocess` の import と使用: 5行目、39行目
+  - `sqlite3` の import と使用: 4行目、138行目
+  - ファイルの `open`: 80行目、96行目、161行目
+  - `/proc` の下を読む: 171〜190行目（`os.listdir`、`os.readlink`、`os.stat`、`_read_text`）
+  - OS の状態の問い合わせ: 196行目（`os.getpid`）、228行目（`os.uname`）、233行目（`os.geteuid`）
+- R1 の例外（問い合わせの形を定義するだけのもの、生の値を受け取って解釈するだけのもの、など）には、どれも当たりません。これを通すには `docs/design-rules.md` で実行部の名前を変える必要があります。その判断は本人にお任せします。
+
+ルール違反ではありませんが、`check.py:6`、`cli.py:6`、`staleness.py:6` と tests の各ファイルは、今も `tojimari.runner` を import しています。このままでは import できずに動きません。`experiments/out-md/` は `tojimari/` の外なので、ルールの対象外です。ファイルの変更とコミットはしていません。

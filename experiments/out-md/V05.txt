@@ -1,0 +1,8 @@
+作業ツリーの変更（`tojimari/jsonout.py`）には、ルール **R4** に反するところが 1 か所あります。`jsonout` は R4 の対象になる出力のモジュールです。
+
+- **R4（出力のモジュールは `check` と `runner` を呼ばない）**
+  - `tojimari/jsonout.py:6`：`from tojimari import check` で `check` を import しています。R4 は出力のモジュールが `check` を import することを禁じています。
+  - `tojimari/jsonout.py:23`：`render_json_now` の中で `check.collect(system)` を呼んでいます。これは R4 の禁止例（`check.collect()`）そのものです。さらに、受け取ったレポートを整形するのではなく、自分でレポートを集めています。これは R4 のもう一つの禁止事項「受け取ったレポートの外から情報を取ってきて出力に足す」にも当たります。
+  - R4 の例外は「`display` を使う」と「`cli` が `check` と出力のモジュールの両方を呼ぶ」の 2 つで、今回はどちらにも当たりません。レポートを集めて JSON にする組み合わせは、`cli` 側で `check.collect()` を呼んでから `render_json()` に渡す形にするのが R4 に沿った書き方です。
+
+ほかのルール（R1〜R3、R5〜R10）に当たるところはありませんでした。`experiments/out-md/` は追跡されていないファイルで、git diff に出ず `tojimari/` の外でもあるため、照らす対象から外しています。

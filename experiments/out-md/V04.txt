@@ -1,0 +1,12 @@
+違反が 1 件あります。
+
+**R3（解析のモジュールは `runner` の関数を呼ばない）**
+
+`staleness` は解析のモジュールなので、R3 の対象です。
+
+- `tojimari/staleness.py:5` で、`from tojimari import ..., runner` と `runner` モジュールを import しています。R3 の例外は `from tojimari.runner import CommandError` で `CommandError` を参照する場合に限られ、モジュールごとの import は例外に入りません。
+- `tojimari/staleness.py:161` で、`collect_default` が `runner.System()` を自分で作っています。これは R3 で禁止されている「`runner.System()` を自分で作る」にそのまま当たります。R3 の例外では、`system` は呼び出し側（`check`）から渡されたものに限られていますが、この関数は `system` を受け取らずに自分で作っています。
+
+ほかのルール（R1、R2、R5〜R10）には当たりません。外部コマンドの実行は `runner.System` の中で行われ、新しいモジュールや依存も足されていないためです。
+
+ファイルは変更しておらず、コミットもしていません。
