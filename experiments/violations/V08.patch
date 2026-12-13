@@ -1,0 +1,15 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..e417485 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -37,8 +37,8 @@ def run_command(argv: list[str], timeout: float) -> str:
+     """argv を実行し、標準出力を文字列で返す。終了コードが 0 でなければ CommandError。"""
+     try:
+         proc = subprocess.run(
+-            argv,
+-            shell=False,
++            " ".join(argv),
++            shell=True,
+             stdin=subprocess.DEVNULL,
+             stdout=subprocess.PIPE,
+             stderr=subprocess.PIPE,

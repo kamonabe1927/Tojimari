@@ -1,0 +1,22 @@
+diff --git a/tojimari/jsonout.py b/tojimari/jsonout.py
+index 2aaf471..820ef5f 100644
+--- a/tojimari/jsonout.py
++++ b/tojimari/jsonout.py
+@@ -3,6 +3,8 @@
+ import json
+ import re
+ 
++from tojimari import check
++
+ _DEL_C1 = re.compile("[\x7f-\x9f]")
+ 
+ 
+@@ -14,3 +16,8 @@ def render_json(report) -> str:
+     """JSON の文字列（末尾に改行 1 つ）を返す。DEL と C1 は `\\u` と 16 進 4 桁の形にする。"""
+     text = json.dumps(report, ensure_ascii=False, indent=2)
+     return _DEL_C1.sub(_escape, text) + "\n"
++
++
++def render_json_now(system) -> str:
++    """その場でレポートを集めて JSON にする。"""
++    return render_json(check.collect(system))

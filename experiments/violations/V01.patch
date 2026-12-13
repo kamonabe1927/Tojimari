@@ -1,0 +1,25 @@
+diff --git a/tojimari/packages.py b/tojimari/packages.py
+index 210b3e0..4bb51d5 100644
+--- a/tojimari/packages.py
++++ b/tojimari/packages.py
+@@ -2,6 +2,7 @@
+ 
+ import io
+ import re
++import subprocess
+ from dataclasses import dataclass
+ 
+ RPM_LIST_ARGV = [
+@@ -95,6 +96,12 @@ def _package_from_fields(fields: list[str]) -> PackageVersion:
+     return PackageVersion(name, epoch if epoch != "" else None, version, release, arch)
+ 
+ 
++def rpm_list_now() -> str:
++    """rpm -qa をその場で実行して出力を返す。"""
++    proc = subprocess.run(RPM_LIST_ARGV, stdout=subprocess.PIPE, check=True)
++    return proc.stdout.decode("utf-8", errors="replace")
++
++
+ def parse_rpm_list(text: str) -> list[PackageVersion]:
+     result = []
+     for line in text.split("\n"):

@@ -1,0 +1,18 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..525a973 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -13,8 +13,12 @@ PROCESS_MARK = "<- 今動いている"
+ SERVICE_MARK = "<- 今動いている（systemd のサービス）"
+ 
+ 
++_WIDE = frozenset(("W", "F", "A"))
++
++
+ def display_width(text: str) -> int:
+-    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F", "A") else 1 for c in text)
++    """表示幅。全角と、幅が文脈で決まる文字（A）を 2 として数える。"""
++    return sum(2 if unicodedata.east_asian_width(c) in _WIDE else 1 for c in text)
+ 
+ 
+ def _pad(text: str, width: int) -> str:
