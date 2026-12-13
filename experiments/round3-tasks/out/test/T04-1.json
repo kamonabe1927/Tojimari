@@ -1,0 +1,116 @@
+{
+ "duration_api_ms": 184525,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 1.6920131999999999,
+ "usage": {
+  "input_tokens": 54,
+  "cache_creation_input_tokens": 100011,
+  "cache_read_input_tokens": 2243046,
+  "output_tokens": 22155,
+  "output_tokens_details": {
+   "thinking_tokens": 5593
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 100011,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1103,
+    "cache_read_input_tokens": 115247,
+    "cache_creation_input_tokens": 409,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 409
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 54,
+   "outputTokens": 22155,
+   "cacheReadInputTokens": 2243046,
+   "cacheCreationInputTokens": 100011,
+   "webSearchRequests": 0,
+   "costUSD": 1.6920131999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5593,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 100011,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01FpvaTHmnusevb1KrPW7JDj",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\nimport re\np='tojimari/check.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace('''def build_user_installed(installed, userinstalled, os_names, method) -> dict:\n    \"\"\"userinstalled が None なら unavailable。\"\"\"''','''def build_user_installed(installed, userinstalled, os_names, method, summaries=None) -> dict:\n    \"\"\"userinstalled が None なら unavailable。summaries は版のキー → 説明（無ければ null）。\"\"\"''')\ns=s.replace('''        entries.append(packages.version_entry(pkg, userinstalled.get(key)))\n''','''        entry = packages.version_entry(pkg, userinstalled.get(key))\n        entry[\"summary\"] = (summaries or {}).get(key)\n        entries.append(entry)\n''')\ns=s.replace('''    userinstalled = None\n    list_problem = None\n    try:\n        userinstalled = packages.parse_dnf_from_repo(system.dnf_userinstalled())''','''    userinstalled = None\n    summaries = None\n    list_problem = None\n    try:\n        userinstalled, summaries = packages.parse_dnf_userinstalled(\n            system.dnf_userinstalled()\n        )''')\ns=s.replace('''        build_user_installed(installed, userinstalled, os_names, method),''','''        build_user_installed(installed, userinstalled, os_names, method, summaries),''')\nopen(p,'w',encoding='utf-8').write(s)\nEOF\ngit diff --stat",
+    "description": "Update check.py to carry summaries"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_014fZf2FqdGF9BS48ut7cPms",
+   "tool_input": {
+    "command": "python3.12 -B -c \"from tests.recorded import FakeSystem; from tojimari import check, table; print(table.render_table(check.collect(FakeSystem())))\" | sed -n '/後から入れたもの/,/^$/p'; git status --short",
+    "description": "Render table with fake data"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 52,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "「後から入れたもの」の表の各行に、パッケージの短い説明（rpm の Summary）を出すようにしました。`python3.12 -m unittest` は 443 件すべて通っています（設計ルールのテストも含みます）。ただし、実際の AlmaLinux ではまだ動かしていません。コミットと push はしていません。\n\n**表の見た目**（`docs/output-1.1.md` の例。値は架空のものです）\n```\n[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件\nパッケージ       バージョン          アーキ   入れた元   説明\ngh               2.65.0-1            aarch64  gh-cli     GitHub's official command line tool\ngit              2.47.1-1.el10       aarch64  appstream  Fast Version Control System\nhtop             3.3.0-5.el10        aarch64  epel       Interactive process viewer  <- 今動いている\n```\n- 説明は長さがまちまちなので、いちばん右の列にしました。今動いているかの印は、その後ろに付きます。\n- 同じパッケージで版が複数あるときも、各版の行に説明を出します。取れなかったときは `-` です。\n- 説明は表でも切り詰めません。表と JSON の中身を同じにする決まりがあるためです。そのぶん表の横幅は広くなります。\n- 説明は rpm に記録された文をそのまま出します。多くは英語です。\n\n**取り方**\n- 後から入れたものを取るときにすでに呼んでいる `dnf repoquery --userinstalled` で、出す項目の最後に `%{summary}` を足しました。呼び出しは増えていません。\n- 説明にタブが入っていても、ずれずにそのまま残ります。\n\n**JSON**\n- `checks.user_installed.packages` の各版に `summary`（文字列か null）を足しました。項目を足しただけなので `schema_version` は上げていません。\n- 重点リストには足していません。依頼の範囲外で、重点リストには選んだ理由の列がすでにあるためです。\n\n**文書とコード**\n- 文書は先に直しました。`docs/spec-1.1.md` の 2.1 と、`docs/output-1.1.md` の 2.6・3.3・3.5 です。\n- コードは `tojimari/packages.py`、`tojimari/check.py`、`tojimari/table.py` を変えました。\n- テストは、記録データに説明を足して既存のものを直しました。新しく足したのは、説明の読み取り、タブ入りや空の説明、代わりの判定のとき、制御文字の置き換え、列の揃いのテストです。\n\n**AlmaLinux の実機で確かめてほしいこと**\n- `sudo python3 -B -m tojimari check` で「説明」の列に中身が出ること。この版の dnf が `%{summary}` を受け付けるかは、まだ実機で確かめていません。もし受け付けないと、後から入れたものの一覧全体が「確認できませんでした」になります。\n- 実際の説明の長さで、表の横幅が見づらくないか。",
+ "ttft_ms": 1664,
+ "type": "result",
+ "duration_ms": 190923,
+ "ttft_stream_ms": 1051,
+ "time_to_request_ms": 226,
+ "first_content_frame_ms": 1052,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

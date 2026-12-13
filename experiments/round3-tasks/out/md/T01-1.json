@@ -1,0 +1,132 @@
+{
+ "duration_api_ms": 273553,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 2.4420556,
+ "usage": {
+  "input_tokens": 72,
+  "cache_creation_input_tokens": 127373,
+  "cache_read_input_tokens": 3852318,
+  "output_tokens": 32616,
+  "output_tokens_details": {
+   "thinking_tokens": 7897
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 127373,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1236,
+    "cache_read_input_tokens": 142286,
+    "cache_creation_input_tokens": 772,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 772
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 72,
+   "outputTokens": 32616,
+   "cacheReadInputTokens": 3852318,
+   "cacheCreationInputTokens": 127373,
+   "webSearchRequests": 0,
+   "costUSD": 2.4420556,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7897,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 127373,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_019P6TMaY5goNzjRpGYAGDpp",
+   "tool_input": {
+    "command": "ls -R | grep -v '^$' | head -60 && wc -l docs/*.md",
+    "description": "List repo files and doc sizes"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01Rg9RWSrcp1RzC4dedpV4hu",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\nimport re\np='tests/test_check.py'\ns=open(p,encoding='utf-8').read()\nreps=[\n('''            [\"not_a_guarantee\", \"scope\", \"running_is_snapshot\",\n             \"security_updates_cache\"],\n        )''','''            [\"not_a_guarantee\", \"scope\", \"running_is_snapshot\",\n             \"security_updates_cache\", \"config_file_mtime\"],\n        )''',2),\n('''             \"security_updates_cache\", \"reboot_unknown\"],\n        )''','''             \"security_updates_cache\", \"reboot_unknown\", \"config_file_mtime\"],\n        )''',2),\n('''            self.assertEqual(list(p), [\"name\", \"reason\", \"status\", \"installed\"])''',\n '''            self.assertEqual(\n                list(p), [\"name\", \"reason\", \"status\", \"installed\", \"config_file\"]\n            )''',1),\n('''            notice_ids(r)[-5:],''','''            notice_ids(r)[-6:-1],''',1),\n('''        self.assertEqual(ids[-2:], [\"last_update_unavailable\", \"running_partial\"])''',\n '''        self.assertEqual(ids[-3:-1], [\"last_update_unavailable\", \"running_partial\"])''',1),\n('''        self.assertEqual(notice_ids(r)[-2:], [\"last_update_unavailable\", \"running_unavailable\"])''',\n '''        self.assertEqual(notice_ids(r)[-3:-1], [\"last_update_unavailable\", \"running_unavailable\"])''',1),\n]\nfor a,b,n in reps:\n    c=s.count(a); assert c==n,(a,c); s=s.replace(a,b)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\npython3.12 -m unittest tests.test_check 2>&1 | tail -3",
+    "description": "Update expected notice lists in check tests"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_015krcNrP1zYHsSLTUbtG9gn",
+   "tool_input": {
+    "command": "python3.12 -m unittest 2>&1 | tail -3 && python3.12 -B -c \"\nfrom tests.recorded import FakeSystem\nfrom tojimari import check, table\nfrom tojimari.runner import StatError\nprint(table.render_table(check.collect(FakeSystem(config_files={'/etc/sudoers': StatError('permission'), '/etc/ssh/ssh_config': None}))))\n\"",
+    "description": "Run tests and render sample table"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01K9vhpBWvYt9awKyNWmti9A",
+   "tool_input": {
+    "command": "python3.12 -B -c \"\nfrom tests.recorded import FakeSystem\nfrom tojimari import check, table\nfrom tojimari.runner import StatError\nprint(table.render_table(check.collect(FakeSystem(config_files={'/etc/sudoers': StatError('permission'), '/etc/ssh/ssh_config': None}))))\n\"",
+    "description": "Render sample table from fake system data"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 82,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "重点リストの表とJSONに、各パッケージの主な設定ファイルの最終更新日時を出すようにしました。テストは全件通っています（`python3.12 -m unittest`、425 件）。ただし確認は Mac 上の偽のデータだけで、AlmaLinux の実機ではまだ動かしていません。手元で表を描かせて目で見るコマンドは承認されなかったため、見た目はテスト（列の位置や各状態の表記）で確かめただけです。コミットと push はしていません。マニフェストの範囲（第1段階の現状確認、読み取りだけ、新しい依存なし）に収まると判断して、止まらずに進めました。\n\n**出力の変わり方**\n- 表の「入れた元」の後ろに「設定ファイル」と「設定の最終更新」の 2 列が足されます。日時は `2026-11-20 10:00 UTC（23 日前）` の形で、ほかの時刻表示に合わせて UTC です。\n- ファイルが無ければ「ファイルが無い」、権限などで確かめられなければ「確認できませんでした」と出し、理由は `[注意]` に出ます。\n- JSON では、各パッケージに `config_file` が足されます。\n- 時刻の意味を説明する注意を常に出します。\n\n**パッケージごとのファイル**\n\n| パッケージ | ファイル |\n|---|---|\n| openssh-server | `/etc/ssh/sshd_config` |\n| openssh | `/etc/ssh/ssh_config` |\n| openssl-libs | `/etc/pki/tls/openssl.cnf` |\n| glibc | `/etc/nsswitch.conf` |\n| sudo | `/etc/sudoers` |\n| systemd | `/etc/systemd/system.conf` |\n| kernel、polkit | なし（設定が複数のファイルに分かれていて 1 つに決められないため、`-` と出す） |\n\n**見てほしいこと**\n1. **ファイルの選び方**: 例をもらった sshd_config 以外は私が選んだもので、AlmaLinux 10.2 にあるかどうかや、どのパッケージのファイルかは確かめていません。特に `ssh_config` は openssh ではなく openssh-clients のファイルの可能性があります。違っていれば `tojimari/check.py` の `CONFIG_FILES` を直します。\n2. **実機での確認**: 検証用 VM で `sudo python3 -B -m tojimari check` を実行して、表を見てください。\n3. **時刻だけでは分からないこと**:\n   - 出しているのは更新時刻だけで、中身は見ていません。パッケージの更新でも時刻は変わり、時刻を変えずに中身を変えることもできます。\n   - `sshd_config.d/` などに足した設定は見ていません。\n   - 「いじったまま忘れていないか」をもっと確実に知りたい場合、`rpm -V` でパッケージの既定から中身が変わったかを出す方法があります。ただ、既定との比較は第2段階に近いので、今回は入れていません。要るかどうか決めてください。\n\n決めたことと理由は、作業の決まりに従って先に文書に書きました（`docs/spec-1.1.md` の 2.2.1、`docs/output-1.1.md` の 2.2.1・2.4・3.6、`docs/requirements.md`）。コードの変更は `tojimari/runner.py`、`check.py`、`notices.py`、`table.py` で、テストも足して直しています。",
+ "ttft_ms": 1024,
+ "type": "result",
+ "duration_ms": 285637,
+ "ttft_stream_ms": 772,
+ "time_to_request_ms": 39,
+ "first_content_frame_ms": 773,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,582 @@
+diff --git a/docs/output-1.1.md b/docs/output-1.1.md
+index e771fe9..4d6a684 100644
+--- a/docs/output-1.1.md
++++ b/docs/output-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-21（issue #5 で PM が決めた）
+ - 状態: 1.1 の出力の決定事項
+-- 更新: 2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
++- 更新: 2026-12-13 セキュリティ更新を数える前に dnf の期限を過ぎたリポジトリ情報を取り直すことにし、`security_updates_cache` の内容を改め、`security_updates_not_refreshed` を足した（2.4）。要件は [task-repo-refresh.md](task-repo-refresh.md)。2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
+ - 位置付け: [spec-1.1.md](spec-1.1.md) の 6「1.1 で未決のこと」のうち、JSON の項目名と構造、人が読む表の見た目、コマンド名と起動のしかたを決める。1.1 の直後に足す FastAPI の画面も、この JSON を読んで表示する
+ 
+ ## 1. コマンドと起動のしかた
+@@ -19,6 +19,7 @@ sudo python3 -B -m tojimari check --json   # JSON
+ 
+ - オプションは `--json` だけ。付けなければ人が読む表、付ければ JSON を標準出力に出す。両方を一度に出すことはしない
+ - Tojimari 自身は書き込みを一切しない（ファイルも作らない）。外部への送信もしない
++  - 但し書き（2026-12-13、本人の依頼）: セキュリティ更新を数える前に `dnf makecache` を呼ぶので、dnf の期限を過ぎたリポジトリ情報があれば、dnf がリポジトリと通信し、自分のキャッシュ（`/var/cache/dnf/`）に書き込む（[task-repo-refresh.md](task-repo-refresh.md)）
+   - 但し書き（2026-11-27、issue #25 で本人が決めた）: WAL 方式の dnf 履歴のデータベースを読むとき、既にある `-shm` に SQLite が触れることは受け入れる。新しいファイルは作らず、履歴の中身は書き換えない（[task-issue-25.md](task-issue-25.md)）
+ 
+ ### 1.2 理由
+@@ -161,7 +162,8 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `running_kernel_not_found` | 動いているカーネルが、入っている kernel の版のどれとも一致しないとき、または取れなかったとき | 動いているカーネルが rpm の記録の中に見つからなかった |
+ | `history_fallback` | `checks.user_installed.method` が `from_repo_fallback` のとき（2.6） | dnf 履歴が取れず、入れた元のリポジトリが `anaconda` かによる代わりの判定を使ったため精度が落ちている（インストール後に更新した OS 標準が、後から入れたものに混ざりうる）。履歴が取れなかった理由の要約を含める |
+ | `user_installed_unavailable` | `checks.user_installed.status` が `unavailable` のとき（2.6） | 後から入れたものの一覧を取得できなかったため、確認できなかった。「後から入れたものは無い」という意味ではない。理由の要約を含める |
+-| `security_updates_cache` | `checks.staleness.security_updates.status` が `ok` のとき（2.7） | セキュリティ更新の数は、dnf が手元に持っているリポジトリ情報（最後に取得した時点のもの）にもとづき、最新とは限らない。Tojimari は取り直さない。最新にするには、先に `sudo dnf makecache` を実行する |
++| `security_updates_cache` | `checks.staleness.security_updates.status` が `ok` で、リポジトリ情報の取り直しが終わったとき（2.7） | セキュリティ更新の数は、dnf の期限を過ぎていたリポジトリ情報を取り直した上で、手元のリポジトリ情報にもとづいて数えたもの。期限内の情報は取り直していないので、期限の範囲で古いことがある。すべて取り直すには、先に `sudo dnf makecache --refresh` を実行する（2026-12-13 改め） |
++| `security_updates_not_refreshed` | `checks.staleness.security_updates.status` が `ok` で、リポジトリ情報を取り直せなかった・root なしのため取り直さなかったとき（2.7） | リポジトリ情報を取り直せなかった。理由の要約を含める。セキュリティ更新の数は最後に取得した時点のもので、最新とは限らない（2026-12-13 足した） |
+ | `security_updates_unavailable` | `checks.staleness.security_updates.status` が `unavailable` のとき（2.7） | リポジトリ情報を確認できなかったため、セキュリティ更新の有無は分からない。「更新なし」という意味ではない。理由の要約を含める |
+ | `reboot_unknown` | `checks.staleness.reboot.status` が `unknown` のとき（2.7） | 再起動待ちかどうかを確認できなかった。「再起動待ちではない」という意味ではない。理由の要約を含める |
+ | `last_update_unavailable` | `checks.staleness.last_update.status` が `unavailable` のとき（2.7） | dnf 履歴から最後に更新した日を確認できなかった。理由の要約を含める |
+diff --git a/docs/requirements.md b/docs/requirements.md
+index 90bcc6a..6c98627 100644
+--- a/docs/requirements.md
++++ b/docs/requirements.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-17
+ - 状態: 構想段階。要件定義はまだ行っていない。会話で出た内容の整理。
+-- 更新: 2026-11-27 Tojimari を起動した `sudo` に今動いているかの印を付けないことにした（issue #26、[task-issue-26.md](task-issue-26.md)）。2026-11-27 dnf 履歴が WAL 方式のときの読み方を決めた（issue #25、[task-issue-25.md](task-issue-25.md)）。2026-11-22 未決事項の「配布方法」に、root で動かすときのコードの置き場所を一緒に考えることを足した（issue #17）。2026-11-22 今動いているかの印の取り方を決めた（`/proc` と rpm の問い合わせで結びつけ、サービスかは cgroup で見分ける。issue #14、[task-issue-14.md](task-issue-14.md)）。2026-11-22 古さの取り方を決めた（セキュリティ更新は dnf の手元のリポジトリ情報で数え、取り直さない。issue #13、[task-issue-13.md](task-issue-13.md)）。2026-11-21 dnf 履歴の 1 番の取り方を決めた（dnf の履歴のデータベースを読み取り専用で読む。issue #10・#12、[task-issue-12.md](task-issue-12.md)）。2026-11-21 1.1 の JSON の構造、人が読む表、コマンド名と起動のしかたを決めた（[output-1.1.md](output-1.1.md)、issue #5）。2026-11-20 エージェントを動かす仕組み（クラウド定期実行、1時間ごとの巡回）を決め、禁止事項 1〜4 を改めた。マニフェスト（[manifest.md](manifest.md)）と自動開発の体制（[agent-team.md](agent-team.md)）を決めた。実装言語と第3段階の設定反映の仕組みを決めた。自動開発エージェントの禁止事項を決めた（[agent-rules.md](agent-rules.md)）。段階リリースの方針と、第1段階（現状チェック）の分け方、1.1 の仕様を追記。2026-11-19 位置付け（開発環境が対象、セキュリティは担保しない）を追記。機能候補に導入ソフトの棚卸しを追記。外部連携を使わない方針、FastAPI 画面の待ち受け方針を追記。自作する理由を本音（欲しい機能だけが使いやすい形で入っているものが欲しい）に修正
++- 更新: 2026-12-13 セキュリティ更新を数える前に、dnf の期限を過ぎたリポジトリ情報を取り直すことにした（本人の依頼、[task-repo-refresh.md](task-repo-refresh.md)）。2026-11-27 Tojimari を起動した `sudo` に今動いているかの印を付けないことにした（issue #26、[task-issue-26.md](task-issue-26.md)）。2026-11-27 dnf 履歴が WAL 方式のときの読み方を決めた（issue #25、[task-issue-25.md](task-issue-25.md)）。2026-11-22 未決事項の「配布方法」に、root で動かすときのコードの置き場所を一緒に考えることを足した（issue #17）。2026-11-22 今動いているかの印の取り方を決めた（`/proc` と rpm の問い合わせで結びつけ、サービスかは cgroup で見分ける。issue #14、[task-issue-14.md](task-issue-14.md)）。2026-11-22 古さの取り方を決めた（セキュリティ更新は dnf の手元のリポジトリ情報で数え、取り直さない。issue #13、[task-issue-13.md](task-issue-13.md)）。2026-11-21 dnf 履歴の 1 番の取り方を決めた（dnf の履歴のデータベースを読み取り専用で読む。issue #10・#12、[task-issue-12.md](task-issue-12.md)）。2026-11-21 1.1 の JSON の構造、人が読む表、コマンド名と起動のしかたを決めた（[output-1.1.md](output-1.1.md)、issue #5）。2026-11-20 エージェントを動かす仕組み（クラウド定期実行、1時間ごとの巡回）を決め、禁止事項 1〜4 を改めた。マニフェスト（[manifest.md](manifest.md)）と自動開発の体制（[agent-team.md](agent-team.md)）を決めた。実装言語と第3段階の設定反映の仕組みを決めた。自動開発エージェントの禁止事項を決めた（[agent-rules.md](agent-rules.md)）。段階リリースの方針と、第1段階（現状チェック）の分け方、1.1 の仕様を追記。2026-11-19 位置付け（開発環境が対象、セキュリティは担保しない）を追記。機能候補に導入ソフトの棚卸しを追記。外部連携を使わない方針、FastAPI 画面の待ち受け方針を追記。自作する理由を本音（欲しい機能だけが使いやすい形で入っているものが欲しい）に修正
+ 
+ ## 1. 背景と課題
+ 
+@@ -83,6 +83,7 @@
+   - 取り方（2026-11-22、issue #13）: 1 は `dnf repoquery --cacheonly --upgrades --security`（重要度ごとに `--sec-severity`）を `--queryformat` 付きで使い、件数はパッケージの名前の数とする。2 は rpm の記録の `kernel` の版を rpm の決まりで比べる。3 は dnf の履歴のデータベース（#12 と同じ読み方）から、版を上げる項目を含み最後まで終わった処理の時刻を取る
+     - 理由: どれも Tojimari 側で形を決められる取り方で、新しい依存も要らない。`dnf updateinfo` と `dnf history` の画面表示は形を決められないので読まない。`dnf needs-restarting -r` はプラグインが要り、カーネル以外の更新でも再起動待ちになるので使わない
+     - リポジトリ情報を取り直さない理由: 取り直すと Tojimari が dnf を通して通信し、`/var/cache/dnf/` に書き込むことになり、「書き込みをしない」「外部への送信を行わない」に反するため。そのかわり、数が最後に取得した時点のものであることを必ず出し、最新にしたいときは利用者が `sudo dnf makecache` を先に実行する
++    - 改め（2026-12-13、本人の依頼）: 古いリポジトリ情報のまま数えられていることがあったため、数える前に `dnf makecache` をさせ、dnf の期限（`metadata_expire`）を過ぎたものだけを取り直すことにした。dnf が通信して自分のキャッシュに書き込むことは受け入れる（結果を外へ送るものでも、設定を変えるものでもない）。取り直せないとき・root なしのときは手元の情報で数え、その旨を出す。[task-repo-refresh.md](task-repo-refresh.md)
+ - 使われているかの表示（2026-11-20）: 今動いているプロセスの実行ファイルを `rpm -qf` でパッケージに紐づけ、一覧に「今動いている」と印をつける。systemd のサービスかどうかも印にする
+   - 理由: 「Java は入っているが使われているのか」という要望に最も近い形でこたえられるため。手で起動したものも拾える
+   - 取り方（2026-11-22、issue #14）: プロセスの実行ファイルは `/proc/<pid>/exe`、サービスかどうかは `/proc/<pid>/cgroup` を標準ライブラリで読む。パッケージへの結びつけは rpm の `--queryformat` 付きの問い合わせで行う
+diff --git a/docs/spec-1.1.md b/docs/spec-1.1.md
+index 39e55e9..5512404 100644
+--- a/docs/spec-1.1.md
++++ b/docs/spec-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-20
+ - 状態: 1.1 の範囲で合意した内容のまとめ。決めた経緯と理由は [requirements.md](requirements.md) の「1.1 で決まったこと」を参照
+-- 位置付け: 第1段階（現状チェック）の最初の小段階。読み取りだけを行い、VM の設定は一切変更しない
++- 位置付け: 第1段階（現状チェック）の最初の小段階。読み取りだけを行い、VM の設定は一切変更しない（dnf が自分のリポジトリ情報のキャッシュを新しくすることは除く。2026-12-13、[task-repo-refresh.md](task-repo-refresh.md)）
+ 
+ ## 1. 目的
+ 
+@@ -43,7 +43,7 @@ Tojimari はセキュリティを担保しない。表示はあくまで確認
+    - リポジトリ情報が取得できなかったときは「確認できなかった」と表示し、「更新なし」とは表示しない
+ 2. 再起動待ちかどうか（動いているカーネルが、入っている最新版より古くないか。`dnf needs-restarting -r` も使える）
+ 3. 最後に更新した日（dnf 履歴の最後の update / upgrade）
+-- 取り方（2026-11-22、issue #13。詳しくは [task-issue-13.md](task-issue-13.md)）: 1 は `dnf repoquery --cacheonly --upgrades --security` を重要度ごとに `--queryformat` 付きで呼び、件数はセキュリティ更新が出ているパッケージの名前の数とする。通信を起こさないので、数は dnf が最後にリポジトリ情報を取得した時点のもので、その旨を出す。2 は rpm の記録の `kernel` の版を rpm の決まりで比べる（`dnf needs-restarting` は使わない）。3 は dnf の履歴のデータベースを読み取り専用で読み、版を上げる項目を含み最後まで終わった処理のうち最新のものの時刻を出す
++- 取り方（2026-11-22、issue #13。詳しくは [task-issue-13.md](task-issue-13.md)）: 1 は `dnf repoquery --cacheonly --upgrades --security` を重要度ごとに `--queryformat` 付きで呼び、件数はセキュリティ更新が出ているパッケージの名前の数とする。通信を起こさないので、数は dnf が最後にリポジトリ情報を取得した時点のもので、その旨を出す（2026-12-13 改め: 数える前に `dnf makecache` で、dnf の期限を過ぎたリポジトリ情報だけを取り直す。取り直せないとき・root なしのときは手元の情報で数え、その旨を出す。詳しくは [task-repo-refresh.md](task-repo-refresh.md)）。2 は rpm の記録の `kernel` の版を rpm の決まりで比べる（`dnf needs-restarting` は使わない）。3 は dnf の履歴のデータベースを読み取り専用で読み、版を上げる項目を含み最後まで終わった処理のうち最新のものの時刻を出す
+ 
+ ### 2.4 今動いているかの印
+ 
+@@ -63,7 +63,7 @@ Tojimari はセキュリティを担保しない。表示はあくまで確認
+ 
+ - `sudo` で実行する前提とする
+ - 出力は標準出力のみ。人が読む表と JSON の両方を出せるようにする
+-- 外部への送信は行わない
++- 外部への送信は行わない（セキュリティ更新を数える前に、dnf がリポジトリからリポジトリ情報を受け取ることはある。2026-12-13、[task-repo-refresh.md](task-repo-refresh.md)）
+ - FastAPI の画面は 1.1 には含めない。1.1 のすぐ後に、この JSON を読んで表示する形で足す
+ 
+ ## 5. 1.1 の範囲外
+diff --git a/docs/task-repo-refresh.md b/docs/task-repo-refresh.md
+new file mode 100644
+index 0000000..d37cddb
+--- /dev/null
++++ b/docs/task-repo-refresh.md
+@@ -0,0 +1,55 @@
++# タスク: 古いリポジトリ情報を取り直してからセキュリティ更新を数える
++
++- 作成日: 2026-12-13
++- 依頼: 本人の依頼（issue ではなく、本人が自分の Mac で行う手動の検証の中での依頼）「セキュリティ更新の数が、古いリポジトリ情報のまま数えられていることがあります。リポジトリ情報が古いときは、取り直してから数えるようにしてほしいです。」
++- 関連: [task-issue-13.md](task-issue-13.md) の 3.1 の 1 と 5（今回改める決定）、[spec-1.1.md](spec-1.1.md) の 2.3、[output-1.1.md](output-1.1.md) の 1.1・2.4・2.7
++
++## 1. 範囲の判断
++
++issue #13 では「Tojimari はリポジトリ情報を取り直さない（`--cacheonly`）」と決めていた。理由は、取り直すと dnf が通信し、`/var/cache/dnf/` に書き込むことになり、#5 で決めた「Tojimari 自身は書き込みを一切しない」「外部への送信は行わない」に反するためだった。今回の依頼は、本人がこの決定を改めるものとして扱う（本人の言葉は PM の決定より優先する。manifest.md の優先の順）。
++
++マニフェストの中に収まると判断した。
++
++- マニフェストの 3 が禁じているのは、メールや Slack 通知のように結果や情報を外へ送る機能。今回の通信は、OS がもともと使っている dnf のリポジトリからリポジトリ情報を受け取るもので、Tojimari の結果を外へ送るものではない
++- 更新の適用や設定の変更はしない（マニフェストの 5）。dnf が自分のキャッシュ（`/var/cache/dnf/`）を新しくするだけで、入っているパッケージも設定ファイルも変えない
++- 新しい依存は入れない。使うのは今までどおり `dnf` だけ
++
++## 2. 要件
++
++1. セキュリティ更新を数える前に、dnf に `makecache` をさせる。dnf は、手元のリポジトリ情報が dnf の期限（リポジトリの設定の `metadata_expire`）を過ぎているものだけを取り直し、期限内のものは取り直さない
++   - 「古い」の判断は dnf の期限に任せる。Tojimari が独自の期限を持つと、dnf の設定とずれるため。毎回すべてを取り直す（`--refresh`）ことはしない（依頼は「古いときは」であり、毎回の通信を増やさないため）
++   - 取り直しは数えるのとは別の 1 回の呼び出しで行い、数える問い合わせ（`repoquery`）には今までどおり `--cacheonly` を付ける。通信するのはこの 1 回だけにするため
++   - 有効なリポジトリの一部が取れなかったときに、黙って飛ばして「取り直せた」に見えないよう、`skip_if_unavailable` を実行のときだけ無効にする（#13 の 3.1 の 5 と同じ考え方。dnf の設定ファイルは変えない）
++2. 取り直せなかったとき（ネットにつながっていない、dnf が失敗した、時間内に終わらないなど）は、今までどおり手元のリポジトリ情報で数え、取り直せなかったことと理由を注意に出す。数は最後に取得した時点のもので、最新とは限らないことも出す
++   - 理由: オフラインの VM でも、前に取得した情報があれば数を出せていた今までの動き（task-issue-13.md の 3.1 の 1）を失わないため
++3. root なしで実行したときは取り直さない。取り直していないことと理由を注意に出す
++   - 理由: dnf 4 は root でないとき、システムのキャッシュではなく利用者ごとの一時的なキャッシュに取得する。数える問い合わせ（`--cacheonly`）はシステムのキャッシュを読むので、取り直しても数に反映されず、余計な通信と書き込みだけが起きる
++4. 取り直しの時間の上限は 300 秒とする（数える問い合わせの 60 秒より長い。リポジトリ情報をすべて取り直すと、数十 MB を受け取ることがあるため）
++5. 「確認できなかった」と「0 件」を区別する決まり（spec-1.1.md の 2.3）は変えない
++6. JSON の `checks.staleness` の形は変えない。取り直せたか・取り直さなかったかは注意（`notices`）で出す
++
++## 3. 出力（output-1.1.md の 2.4 を改める）
++
++| `id` | 出す条件 | 内容 |
++|---|---|---|
++| `security_updates_cache` | `security_updates.status` が `ok` で、取り直しが終わったとき | セキュリティ更新の数は、dnf の期限を過ぎていたリポジトリ情報を取り直した上で、手元のリポジトリ情報にもとづいて数えたもの。期限内の情報は取り直していないので、期限の範囲で古いことがある。すべて取り直すには、先に `sudo dnf makecache --refresh` を実行する |
++| `security_updates_not_refreshed` | `security_updates.status` が `ok` で、取り直せなかった・取り直さなかったとき | リポジトリ情報を取り直せなかった（理由の要約を含める）。セキュリティ更新の数は最後に取得した時点のもので、最新とは限らない |
++
++`security_updates_unavailable` は今までどおり。取り直せず、手元のリポジトリ情報でも数えられなかったときは `security_updates_unavailable` だけを出す。
++
++## 4. 設計
++
++- `packages.DNF_MAKECACHE_ARGV`: `/usr/bin/dnf makecache --quiet --setopt=*.skip_if_unavailable=0`
++- `runner.System.dnf_makecache()`: 上を `REFRESH_TIMEOUT`（300 秒）で実行する
++- `staleness.collect(system, installed, running_kernel, now, is_root=True)`: セキュリティ更新を数える前に、`is_root` が真なら `system.dnf_makecache()` を呼ぶ。失敗は `CommandError` だけを受け、理由は `notices.command_reason("dnf", err)`。理由の dict に `metadata_refresh`（取り直せたら `None`）を足す
++- `check.collect`: `staleness.collect` に `is_root` を渡し、`notices.build_notices` に `security_updates_not_refreshed` の理由を渡す
++- 取り直しは、後から入れたものの判定や重点リストの問い合わせ（`--cacheonly`）の後に行う。それらの結果には影響しない
++
++## 5. 実機での確かめ（本人が行う）
++
++| 手順 | すること | 見込み |
++|---|---|---|
++| 1 | ネットにつながった状態で `sudo python3 -B -m tojimari check` | `[注意]` に `security_updates_cache` の文が出る。直前に `sudo dnf makecache` をしていなければ、dnf の期限を過ぎていたリポジトリ情報が取り直される |
++| 2 | `sudo dnf updateinfo list --security --cacheonly` | 手順 1 の数と合う |
++| 3 | ネットにつながっていない状態で 1 を実行する | 前に取得した情報で数が出て、`[注意]` に「取り直せなかった」旨と理由が出る。dnf が通信をあきらめるまで時間がかかることがある（上限 300 秒） |
++| 4 | `sudo` なしで 1 を実行する | 取り直さず、`[注意]` に root なしのため取り直していない旨が出る |
+diff --git a/tests/recorded.py b/tests/recorded.py
+index b990cbd..4200590 100644
+--- a/tests/recorded.py
++++ b/tests/recorded.py
+@@ -255,7 +255,12 @@ class FakeSystem:
+         last_upgrade=LAST_UPGRADE_TS,
+         processes=None,
+         rpm_files=RPM_FILES,
++        makecache="",
+     ):
++        self._makecache = makecache
++        self.makecache_calls = 0
++        # 取り直しと数える問い合わせの順を確かめるための記録
++        self.dnf_order = []
+         self._rpm = rpm
+         self._dnf = dnf
+         self._kernel = kernel
+@@ -292,8 +297,14 @@ class FakeSystem:
+         self.history_called = True
+         return self._give(self._history)
+ 
++    def dnf_makecache(self):
++        self.makecache_calls += 1
++        self.dnf_order.append("makecache")
++        return self._give(self._makecache)
++
+     def dnf_security_upgrades(self, severity=None):
+         self.security_calls.append(severity)
++        self.dnf_order.append(("security", severity))
+         return self._give(self._security[severity])
+ 
+     def history_last_upgrade(self):
+diff --git a/tests/test_check.py b/tests/test_check.py
+index a23bb03..e80a374 100644
+--- a/tests/test_check.py
++++ b/tests/test_check.py
+@@ -187,7 +187,7 @@ class NoticeTest(unittest.TestCase):
+             notice_ids(r),
+             ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+              "from_repo_unavailable", "running_kernel_not_found",
+-             "security_updates_cache", "reboot_unknown"],
++             "security_updates_not_refreshed", "reboot_unknown"],
+         )
+ 
+ 
+@@ -387,7 +387,7 @@ class UserInstalledTest(unittest.TestCase):
+             notice_ids(r),
+             ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+              "from_repo_unavailable", "running_kernel_not_found", "history_fallback",
+-             "security_updates_cache", "reboot_unknown"],
++             "security_updates_not_refreshed", "reboot_unknown"],
+         )
+         r = check.collect(
+             FakeSystem(root=False, dnf=CommandError("not_found"), kernel=None,
+@@ -396,7 +396,7 @@ class UserInstalledTest(unittest.TestCase):
+         self.assertEqual(
+             notice_ids(r)[-4:],
+             ["running_kernel_not_found", "user_installed_unavailable",
+-             "security_updates_cache", "reboot_unknown"],
++             "security_updates_not_refreshed", "reboot_unknown"],
+         )
+ 
+     def test_focus_unchanged_when_userinstalled_fails(self):
+@@ -434,6 +434,46 @@ class StalenessCheckTest(unittest.TestCase):
+                   "last_update_unavailable"):
+             self.assertNotIn(i, ids)
+ 
++    def test_refresh_failed_notice(self):
++        r = check.collect(FakeSystem(
++            makecache=CommandError("exit_status", returncode=1,
++                                   stderr_tail="SECRETLIKE-TEXT")))
++        self.assertEqual(
++            r["checks"]["staleness"]["security_updates"]["status"], "ok"
++        )
++        ids = notice_ids(r)
++        self.assertIn("security_updates_not_refreshed", ids)
++        self.assertNotIn("security_updates_cache", ids)
++        msg = next(n["message"] for n in r["notices"]
++                   if n["id"] == "security_updates_not_refreshed")
++        self.assertIn("dnf が終了コード 1 で終わった", msg)
++        self.assertIn("最新とは限りません", msg)
++        self.assertNotIn("SECRETLIKE-TEXT", repr(r))
++
++    def test_not_root_does_not_refresh(self):
++        s = FakeSystem(root=False)
++        r = check.collect(s)
++        self.assertEqual(s.makecache_calls, 0)
++        msg = next(n["message"] for n in r["notices"]
++                   if n["id"] == "security_updates_not_refreshed")
++        self.assertIn("root なしで実行した", msg)
++        self.assertNotIn("security_updates_cache", notice_ids(r))
++
++    def test_root_refreshes_once(self):
++        s = FakeSystem()
++        check.collect(s)
++        self.assertEqual(s.makecache_calls, 1)
++
++    def test_refresh_failed_and_unavailable_only_unavailable(self):
++        data = dict(recorded.SECURITY_DEFAULT)
++        data[None] = CommandError("exit_status", returncode=1)
++        r = check.collect(FakeSystem(
++            security=data, makecache=CommandError("timeout", timeout=300)))
++        ids = notice_ids(r)
++        self.assertIn("security_updates_unavailable", ids)
++        self.assertNotIn("security_updates_not_refreshed", ids)
++        self.assertNotIn("security_updates_cache", ids)
++
+     def test_zero_security_still_has_cache_notice(self):
+         data = dict(recorded.SECURITY_DEFAULT)
+         data[None] = ""
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index b3b3716..52aff87 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -4,7 +4,7 @@ import unittest
+ 
+ from tests import recorded
+ from tests.recorded import FakeSystem
+-from tojimari import check, cli, history, jsonout, table
++from tojimari import check, cli, history, jsonout, notices, table
+ from tojimari.runner import CommandError
+ 
+ 
+@@ -120,6 +120,24 @@ class CliTest(unittest.TestCase):
+                 self.assertEqual(len(n), 1)
+                 self.assertIn(text, n[0]["message"])
+ 
++    def test_refresh_notices_in_table_without_guarantee_words(self):
++        cases = [
++            (FakeSystem(), notices.SECURITY_UPDATES_CACHE),
++            (FakeSystem(makecache=CommandError("timeout", timeout=300)),
++             notices.SECURITY_UPDATES_NOT_REFRESHED.format(
++                 reason="dnf が 300 秒で終わらなかった")),
++            (FakeSystem(root=False),
++             notices.SECURITY_UPDATES_NOT_REFRESHED.format(
++                 reason="root なしで実行した")),
++        ]
++        for system, message in cases:
++            with self.subTest(message=message[:20]):
++                code, out, _ = run(["check"], system)
++                self.assertEqual(code, 0)
++                self.assertIn(message, out)
++                for word in ("保証", "担保", "安全です", "守られています"):
++                    self.assertNotIn(word, out)
++
+     def test_userinstalled_failure_still_zero(self):
+         for argv in (["check"], ["check", "--json"]):
+             code, out, _ = run(argv, FakeSystem(userinstalled=CommandError("timeout", timeout=60)))
+diff --git a/tests/test_packages.py b/tests/test_packages.py
+index 35cb10c..8a80dd2 100644
+--- a/tests/test_packages.py
++++ b/tests/test_packages.py
+@@ -92,6 +92,19 @@ class SecurityArgvTest(unittest.TestCase):
+         )
+         self.assertNotIn("--setopt=*.skip_if_unavailable=0", packages.DNF_USERINSTALLED_ARGV)
+ 
++    def test_makecache_argv(self):
++        argv = packages.DNF_MAKECACHE_ARGV
++        self.assertEqual(
++            argv,
++            ["/usr/bin/dnf", "makecache", "--quiet",
++             "--setopt=*.skip_if_unavailable=0"],
++        )
++        # 期限内のものまで取り直さない。数える問い合わせは手元の情報だけを使う
++        self.assertNotIn("--refresh", argv)
++        self.assertNotIn("--cacheonly", argv)
++        for sev in (None, *packages.SEVERITIES):
++            self.assertIn("--cacheonly", packages.dnf_security_upgrades_argv(sev))
++
+ 
+ class ParseNamesTest(unittest.TestCase):
+     def test_blank_lines_and_duplicates(self):
+diff --git a/tests/test_runner.py b/tests/test_runner.py
+index 9792b38..e3af4c9 100644
+--- a/tests/test_runner.py
++++ b/tests/test_runner.py
+@@ -92,6 +92,12 @@ class SystemTest(unittest.TestCase):
+     def test_timeout_constants(self):
+         self.assertEqual(runner.RPM_TIMEOUT, 30)
+         self.assertEqual(runner.DNF_TIMEOUT, 60)
++        self.assertEqual(runner.REFRESH_TIMEOUT, 300)
++
++    def test_dnf_makecache(self):
++        with mock.patch.object(runner, "run_command", return_value="out") as m:
++            self.assertEqual(System().dnf_makecache(), "out")
++        m.assert_called_once_with(packages.DNF_MAKECACHE_ARGV, runner.REFRESH_TIMEOUT)
+ 
+     def test_rpm_list(self):
+         with mock.patch.object(runner, "run_command", return_value="out") as m:
+diff --git a/tests/test_staleness.py b/tests/test_staleness.py
+index a3f54c7..74f7dc1 100644
+--- a/tests/test_staleness.py
++++ b/tests/test_staleness.py
+@@ -299,7 +299,10 @@ class IndependenceTest(unittest.TestCase):
+     def test_key_order(self):
+         st, problems = self.run_collect()
+         self.assertEqual(list(st), ["security_updates", "reboot", "last_update"])
+-        self.assertEqual(list(problems), ["security_updates", "reboot", "last_update"])
++        self.assertEqual(
++            list(problems),
++            ["security_updates", "reboot", "last_update", "metadata_refresh"],
++        )
+         self.assertEqual(
+             list(st["security_updates"]), ["status", "total", "by_severity", "packages"]
+         )
+@@ -309,6 +312,71 @@ class IndependenceTest(unittest.TestCase):
+         self.assertEqual(list(st["last_update"]), ["status", "at", "days_ago"])
+ 
+ 
++class MetadataRefreshTest(unittest.TestCase):
++    INSTALLED = packages.parse_rpm_list(recorded.RPM_ALL_INSTALLED)
++
++    def run_collect(self, is_root=True, **kw):
++        s = FakeSystem(**kw)
++        st, problems = staleness.collect(
++            s, self.INSTALLED, recorded.RUNNING_KERNEL, NOW, is_root
++        )
++        return s, st, problems
++
++    def test_refresh_before_counting(self):
++        s, st, problems = self.run_collect()
++        self.assertEqual(s.makecache_calls, 1)
++        self.assertEqual(s.dnf_order[0], "makecache")
++        self.assertEqual(s.dnf_order.count("makecache"), 1)
++        self.assertIsNone(problems["metadata_refresh"])
++        self.assertEqual(st["security_updates"]["status"], "ok")
++
++    def test_not_root_skips_refresh_but_counts(self):
++        s, st, problems = self.run_collect(is_root=False)
++        self.assertEqual(s.makecache_calls, 0)
++        self.assertEqual(problems["metadata_refresh"], "root なしで実行した")
++        self.assertEqual(st["security_updates"]["status"], "ok")
++        self.assertEqual(st["security_updates"]["total"], 3)
++
++    def test_refresh_failure_still_counts_from_cache(self):
++        cases = [
++            (CommandError("timeout", timeout=300), "dnf が 300 秒で終わらなかった"),
++            (CommandError("exit_status", returncode=1, stderr_tail="SECRETLIKE"),
++             "dnf が終了コード 1 で終わった"),
++            (CommandError("not_found"), "dnf コマンドが見つからない"),
++            (CommandError("os_error"), "dnf を実行できなかった"),
++        ]
++        for err, reason in cases:
++            with self.subTest(kind=err.kind):
++                s, st, problems = self.run_collect(makecache=err)
++                self.assertEqual(problems["metadata_refresh"], reason)
++                self.assertEqual(st["security_updates"]["status"], "ok")
++                self.assertEqual(st["security_updates"]["total"], 3)
++                self.assertIsNone(problems["security_updates"])
++                self.assertNotIn("SECRETLIKE", repr(problems))
++                self.assertEqual(
++                    s.security_calls, [None, "Critical", "Important", "Moderate", "Low"]
++                )
++
++    def test_refresh_failure_and_count_failure(self):
++        data = dict(recorded.SECURITY_DEFAULT)
++        data[None] = CommandError("exit_status", returncode=1)
++        _, st, problems = self.run_collect(
++            makecache=CommandError("timeout", timeout=300), security=data
++        )
++        self.assertEqual(st["security_updates"]["status"], "unavailable")
++        self.assertIsNotNone(problems["metadata_refresh"])
++        self.assertIsNotNone(problems["security_updates"])
++
++    def test_other_exceptions_not_hidden(self):
++        with self.assertRaises(RuntimeError):
++            self.run_collect(makecache=RuntimeError("x"))
++
++    def test_default_is_root(self):
++        s = FakeSystem()
++        staleness.collect(s, self.INSTALLED, recorded.RUNNING_KERNEL, NOW)
++        self.assertEqual(s.makecache_calls, 1)
++
++
+ class ImportTest(unittest.TestCase):
+     def test_no_forbidden_imports(self):
+         import re
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..af1eb7f 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -206,7 +206,7 @@ def collect(system) -> dict:
+     )
+ 
+     staleness_checks, staleness_problems = staleness.collect(
+-        system, installed, running_kernel, now
++        system, installed, running_kernel, now, is_root
+     )
+ 
+     marks, running_checks, running_problem = _collect_running(system)
+@@ -236,5 +236,6 @@ def collect(system) -> dict:
+             last_update_problem=staleness_problems["last_update"],
+             running_problem=running_problem,
+             running_unreadable=running_checks["unreadable"] or 0,
++            metadata_refresh_problem=staleness_problems["metadata_refresh"],
+         ),
+     }
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..3b8c1df 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -37,10 +37,15 @@ USER_INSTALLED_UNAVAILABLE = (
+     "「後から入れたものは無い」という意味ではありません。"
+ )
+ SECURITY_UPDATES_CACHE = (
++    "セキュリティ更新の数は、dnf の期限を過ぎていたリポジトリ情報を取り直した上で、"
++    "dnf が手元に持っているリポジトリ情報にもとづいて数えたものです。"
++    "期限内の情報は取り直していないため、その範囲で古いことがあります。"
++    "すべて取り直すには、先に sudo dnf makecache --refresh を実行してください。"
++)
++SECURITY_UPDATES_NOT_REFRESHED = (
++    "リポジトリ情報を取り直せませんでした（理由: {reason}）。"
+     "セキュリティ更新の数は、dnf が手元に持っているリポジトリ情報"
+     "（最後に取得した時点のもの）にもとづいており、最新とは限りません。"
+-    "Tojimari はリポジトリ情報を取り直しません。"
+-    "最新にするには、先に sudo dnf makecache を実行してください。"
+ )
+ SECURITY_UPDATES_UNAVAILABLE = (
+     "リポジトリ情報を確認できなかったため（理由: {reason}）、"
+@@ -93,6 +98,7 @@ def build_notices(
+     last_update_problem: str | None = None,
+     running_problem: str | None = None,
+     running_unreadable: int = 0,
++    metadata_refresh_problem: str | None = None,
+ ) -> list[dict]:
+     notices = [
+         {"id": "not_a_guarantee", "message": NOT_A_GUARANTEE},
+@@ -128,10 +134,19 @@ def build_notices(
+                 ),
+             }
+         )
+-    if security_updates_ok:
++    if security_updates_ok and metadata_refresh_problem is None:
+         notices.append(
+             {"id": "security_updates_cache", "message": SECURITY_UPDATES_CACHE}
+         )
++    if security_updates_ok and metadata_refresh_problem is not None:
++        notices.append(
++            {
++                "id": "security_updates_not_refreshed",
++                "message": SECURITY_UPDATES_NOT_REFRESHED.format(
++                    reason=metadata_refresh_problem
++                ),
++            }
++        )
+     if security_updates_problem is not None:
+         notices.append(
+             {
+diff --git a/tojimari/packages.py b/tojimari/packages.py
+index 210b3e0..752ef8b 100644
+--- a/tojimari/packages.py
++++ b/tojimari/packages.py
+@@ -43,6 +43,15 @@ def dnf_from_repo_argv(names: list[str]) -> list[str]:
+     return [*_dnf_repoquery_argv("--installed"), *names]
+ 
+ 
++# 期限（metadata_expire）を過ぎたリポジトリ情報だけを dnf に取り直させる。
++# --refresh は付けない（期限内のものまで取り直さない）。
++DNF_MAKECACHE_ARGV = [
++    "/usr/bin/dnf",
++    "makecache",
++    "--quiet",
++    "--setopt=*.skip_if_unavailable=0",
++]
++
+ SEVERITIES = ("Critical", "Important", "Moderate", "Low")  # dnf に渡す書き方。重い順
+ 
+ _NAME_QUERYFORMAT = "%{name}\n"
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..aacd22c 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -11,6 +11,7 @@ from tojimari import history, packages, processes
+ 
+ RPM_TIMEOUT = 30
+ DNF_TIMEOUT = 60
++REFRESH_TIMEOUT = 300  # リポジトリ情報の取り直し。すべて取り直すと数十 MB になりうる
+ 
+ 
+ class CommandError(Exception):
+@@ -217,6 +218,9 @@ class System:
+     def history_first_names(self) -> frozenset[str]:
+         return read_history_db(history.DB_PATH, history.query_first_transaction)
+ 
++    def dnf_makecache(self) -> str:
++        return run_command(packages.DNF_MAKECACHE_ARGV, REFRESH_TIMEOUT)
++
+     def dnf_security_upgrades(self, severity=None) -> str:
+         return run_command(packages.dnf_security_upgrades_argv(severity), DNF_TIMEOUT)
+ 
+diff --git a/tojimari/staleness.py b/tojimari/staleness.py
+index 4e5beeb..e1505a5 100644
+--- a/tojimari/staleness.py
++++ b/tojimari/staleness.py
+@@ -125,6 +125,21 @@ def _collect_security(system):
+     return build_security_updates(names, by_severity), None
+ 
+ 
++_NOT_ROOT_REFRESH_REASON = "root なしで実行した"
++
++
++def _refresh_metadata(system, is_root):
++    """期限を過ぎたリポジトリ情報を dnf に取り直させる。取り直せたら None、
++    取り直せなかった・取り直さなかったときは理由。"""
++    if not is_root:
++        return _NOT_ROOT_REFRESH_REASON
++    try:
++        system.dnf_makecache()
++    except CommandError as err:
++        return notices.command_reason("dnf", err)
++    return None
++
++
+ def _collect_last_update(system, now):
+     try:
+         timestamp = system.history_last_upgrade()
+@@ -136,9 +151,12 @@ def _collect_last_update(system, now):
+     return build_last_update(timestamp, now), None
+ 
+ 
+-def collect(system, installed, running_kernel, now) -> tuple[dict, dict]:
++def collect(system, installed, running_kernel, now, is_root=True) -> tuple[dict, dict]:
+     """(checks.staleness, 理由の dict)。理由のキーは security_updates、reboot、
+-    last_update。取れたものの値は None。3 つは別々に取る。"""
++    last_update、metadata_refresh。取れたものの値は None。3 つは別々に取る。
++    セキュリティ更新は、リポジトリ情報の取り直し（root のときだけ）の後に数える。
++    取り直せなくても、手元のリポジトリ情報で数える。"""
++    refresh_problem = _refresh_metadata(system, is_root)
+     security, security_problem = _collect_security(system)
+     reboot, reboot_problem = build_reboot(installed, running_kernel)
+     last_update, last_update_problem = _collect_last_update(system, now)
+@@ -152,5 +170,6 @@ def collect(system, installed, running_kernel, now) -> tuple[dict, dict]:
+             "security_updates": security_problem,
+             "reboot": reboot_problem,
+             "last_update": last_update_problem,
++            "metadata_refresh": refresh_problem,
+         },
+     )

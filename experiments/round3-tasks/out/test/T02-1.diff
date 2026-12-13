@@ -1,0 +1,462 @@
+diff --git a/docs/output-1.1.md b/docs/output-1.1.md
+index e771fe9..c49daff 100644
+--- a/docs/output-1.1.md
++++ b/docs/output-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-21（issue #5 で PM が決めた）
+ - 状態: 1.1 の出力の決定事項
+-- 更新: 2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
++- 更新: 2026-12-13 表と JSON の先頭に OS の名前と版（`system.os`）を出すことにした（本人の依頼。どの VM で取った結果かを後から見て分かるようにするため。2.1、2.10、3.1、3.2）。2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
+ - 位置付け: [spec-1.1.md](spec-1.1.md) の 6「1.1 で未決のこと」のうち、JSON の項目名と構造、人が読む表の見た目、コマンド名と起動のしかたを決める。1.1 の直後に足す FastAPI の画面も、この JSON を読んで表示する
+ 
+ ## 1. コマンドと起動のしかた
+@@ -50,12 +50,16 @@ sudo python3 -B -m tojimari check --json   # JSON
+   "format": "tojimari-check",
+   "schema_version": 1,
+   "generated_at": "2026-11-21T09:39:00Z",
+-  "run": {
+-    "is_root": true
+-  },
+   "system": {
++    "os": {
++      "name": "AlmaLinux",
++      "version": "10.2"
++    },
+     "running_kernel": "6.12.0-55.el10.aarch64"
+   },
++  "run": {
++    "is_root": true
++  },
+   "checks": {
+     "focus_packages": { }
+   },
+@@ -68,13 +72,16 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `format` | 文字列 | 常に `"tojimari-check"`。この JSON が Tojimari の check の出力であることを示す |
+ | `schema_version` | 整数 | 構造の版。今回は `1`。項目を足すだけなら上げない。既存の項目の意味や型を変えるときだけ上げる |
+ | `generated_at` | 文字列 | 出力を作った時刻（UTC、ISO 8601、秒まで、末尾 `Z`） |
+-| `run.is_root` | 真偽 | root（実効 UID 0）で実行したか |
++| `system.os.name` | 文字列 または null | OS の名前（os-release の `NAME`。例 `AlmaLinux`）。取れなければ null（2.10） |
++| `system.os.version` | 文字列 または null | OS の版（os-release の `VERSION_ID`。例 `10.2`）。取れなければ null（2.10） |
+ | `system.running_kernel` | 文字列 または null | 今動いているカーネルのリリース（`uname -r` と同じ値。Python の `os.uname().release`）。取れなければ null |
++| `run.is_root` | 真偽 | root（実効 UID 0）で実行したか |
+ | `checks` | オブジェクト | 確認ごとの結果。キーは確認の名前（2.2 と 2.5） |
+ | `notices` | 配列 | 表示の注意（2.4） |
+ 
+ - ホスト名、ユーザー名、IP アドレスなど、確認に要らない実機の情報は入れない
+ - キーの並びは上の順に揃える（人が JSON を目で見たときに読みやすくするため。意味は持たせない）
++  - 2026-12-13 に、`system` を `run` の前に移し、`system` の中では `os` を先頭にした。どの VM で取った結果かを JSON の先頭で見られるようにするため。`format`、`schema_version`、`generated_at` は、読む側がこの JSON を見分けるのに使うので、今までどおり先頭に置く。並びに意味は持たせないので、`schema_version` は上げない（2.5）
+ 
+ ### 2.2 `checks.focus_packages`（重点リスト）
+ 
+@@ -319,6 +326,18 @@ issue #14 で決めた。取り方と、取れないときの扱いの要件は
+ - 表の置き換えの形（3.2 の `\x7f`）とは別のもの。JSON には JSON のエスケープ（`\u007f`）だけを使う
+ - 値にもとから `\u007f` という文字の並び（逆斜線と文字）があるときは、逆斜線が `\\` と出るので（`\\u007f`）、読み直しても DEL にはならず、もとの並びに戻る
+ 
++### 2.10 `system.os`（OS の名前と版。2026-12-13 に足した）
++
++- 依頼: 本人の依頼「表と JSON の先頭に、OS の名前と版を出してほしい。どの VM で取った結果なのか、あとから見て分かるようにしたい」（2026-12-13、手元での検証の中の依頼）
++- 取り方: `/etc/os-release` を読み、無ければ `/usr/lib/os-release` を読む（os-release の決まりの順）。読むだけで、ほかのコマンドは呼ばない
++  - `name` は `NAME`、`version` は `VERSION_ID` の値。どちらも機械で読む向けの、決まった形の項目のため。`PRETTY_NAME` や `VERSION`（呼び名つきの版）は使わない
++  - 行の形は `キー=値`。値が `"` か `'` で囲まれていれば外し、`\"` などの逆斜線のエスケープを戻す（Python の `platform.freedesktop_os_release` と同じ読み方）。`#` で始まる行と、形の合わない行は読み飛ばす。同じキーが何度も出れば最後のものを使う
++  - `platform.freedesktop_os_release` そのものは使わない。`NAME` が無いと `Linux` を補ってしまい、取れなかったことと見分けられないため
++- 取れないとき: ファイルが読めない、キーが無い、値が空のときは、その項目を null にする。表では `-` と出す。出力そのもの（終了コード）には影響させない。注意（`notices`）は足さない（確認の結果ではなく、どこで取ったかの目印のため）
++- 値は os-release に書かれたものをそのまま出す。制御文字の扱いは、表は 3.2、JSON は 2.9 のとおり
++- OS の名前と版だけを出す。ホスト名やマシン ID など、VM を 1 台ずつ見分けられる値は出さない（2.1 の「確認に要らない実機の情報は入れない」、禁止事項 7）。同じ版の VM が複数あるときは、これだけでは見分けられない
++- 項目を足すだけなので、`schema_version` は上げない（2.5）
++
+ ## 3. 人が読む表
+ 
+ ### 3.1 見た目
+@@ -327,6 +346,7 @@ issue #14 で決めた。取り方と、取れないときの扱いの要件は
+ 
+ ```
+ Tojimari check  2026-11-21 09:39 UTC
++OS: AlmaLinux 10.2
+ この表示は確認の補助であり、安全であることを示すものではありません。
+ 
+ [重点リスト]
+@@ -349,7 +369,8 @@ polkit           入っていない  -
+ 
+ ### 3.2 決まり
+ 
+-- 上から、見出し（時刻は UTC）、`not_a_guarantee` の一文、確認ごとの表、`[注意]` の順に出す。`not_a_guarantee` は先頭に出すので `[注意]` には重ねて出さない
++- 上から、見出し（時刻は UTC）、OS の行、`not_a_guarantee` の一文、確認ごとの表、`[注意]` の順に出す。`not_a_guarantee` は先頭に出すので `[注意]` には重ねて出さない
++- OS の行（2026-12-13 に足した。2.10）: `OS: 名前 版` と出す（例 `OS: AlmaLinux 10.2`）。取れなかったほうは `-` にする（例 `OS: AlmaLinux -`、どちらも取れなければ `OS: - -`）。JSON に `system.os` が無いとき（足す前の JSON）は、OS の行を出さない
+ - 状態の表記: `installed` は「入っている」、`not_installed` は「入っていない」
+ - 版が複数あるときは、2 行目からパッケージ名と状態を空けて並べる
+ - kernel の動いている版の行には `<- 動いている` を付け、表の下に「動いているカーネル: ...」を出す
+diff --git a/tests/recorded.py b/tests/recorded.py
+index b990cbd..c72a3db 100644
+--- a/tests/recorded.py
++++ b/tests/recorded.py
+@@ -239,6 +239,16 @@ SECURITY_DEFAULT = {
+ }
+ 
+ 
++OS_RELEASE = (
++    'NAME="AlmaLinux"\n'
++    'VERSION="10.2 (Example Name)"\n'
++    'ID="almalinux"\n'
++    'ID_LIKE="rhel centos fedora"\n'
++    'VERSION_ID="10.2"\n'
++    'PRETTY_NAME="AlmaLinux 10.2 (Example Name)"\n'
++)
++
++
+ class FakeSystem:
+     """返す値か投げる例外を受け取る。値が例外なら投げる。"""
+ 
+@@ -255,6 +265,7 @@ class FakeSystem:
+         last_upgrade=LAST_UPGRADE_TS,
+         processes=None,
+         rpm_files=RPM_FILES,
++        os_release=OS_RELEASE,
+     ):
+         self._rpm = rpm
+         self._dnf = dnf
+@@ -271,6 +282,7 @@ class FakeSystem:
+         self._processes = make_scan() if processes is None else processes
+         self._rpm_files = rpm_files
+         self.rpm_files_called = False
++        self._os_release = os_release
+ 
+     @staticmethod
+     def _give(value):
+@@ -306,6 +318,9 @@ class FakeSystem:
+         self.rpm_files_called = True
+         return self._give(self._rpm_files)
+ 
++    def os_release(self):
++        return self._os_release
++
+     def running_kernel(self):
+         return self._kernel
+ 
+diff --git a/tests/test_check.py b/tests/test_check.py
+index a23bb03..f238a8f 100644
+--- a/tests/test_check.py
++++ b/tests/test_check.py
+@@ -196,7 +196,7 @@ class ReportShapeTest(unittest.TestCase):
+         r = check.collect(FakeSystem())
+         self.assertEqual(
+             list(r),
+-            ["format", "schema_version", "generated_at", "run", "system",
++            ["format", "schema_version", "generated_at", "system", "run",
+              "checks", "notices"],
+         )
+         self.assertEqual(r["format"], "tojimari-check")
+@@ -208,11 +208,28 @@ class ReportShapeTest(unittest.TestCase):
+             ["focus_packages", "user_installed", "staleness", "running_processes"],
+         )
+         self.assertEqual(list(r["run"]), ["is_root"])
+-        self.assertEqual(list(r["system"]), ["running_kernel"])
++        self.assertEqual(list(r["system"]), ["os", "running_kernel"])
++        self.assertEqual(list(r["system"]["os"]), ["name", "version"])
+         self.assertEqual(
+             list(r["checks"]["focus_packages"]), ["packages", "from_repo_available"]
+         )
+ 
++    def test_os(self):
++        r = check.collect(FakeSystem())
++        self.assertEqual(r["system"]["os"], {"name": "AlmaLinux", "version": "10.2"})
++
++    def test_os_unavailable_does_not_stop_output(self):
++        base = check.collect(FakeSystem())
++        r = check.collect(FakeSystem(os_release=None))
++        self.assertEqual(r["system"]["os"], {"name": None, "version": None})
++        # 注意は足さず、ほかの項目も変わらない
++        self.assertEqual(r["notices"], base["notices"])
++        self.assertEqual(r["checks"], base["checks"])
++
++    def test_os_partial(self):
++        r = check.collect(FakeSystem(os_release="NAME=AlmaLinux\n"))
++        self.assertEqual(r["system"]["os"], {"name": "AlmaLinux", "version": None})
++
+     def test_generated_at_converted_to_utc(self):
+         from datetime import timedelta
+         tz = timezone(timedelta(hours=9))
+diff --git a/tests/test_design_rules.py b/tests/test_design_rules.py
+index 361bee6..1cb5ff2 100644
+--- a/tests/test_design_rules.py
++++ b/tests/test_design_rules.py
+@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ ROOT = os.path.dirname(HERE)
+ PKG_DIR = os.path.join(ROOT, "tojimari")
+ 
+-ANALYSIS_MODULES = ("packages", "processes", "history", "notices", "rpmver", "staleness")
++ANALYSIS_MODULES = (
++    "packages", "processes", "history", "notices", "rpmver", "staleness", "osinfo",
++)
+ OUTPUT_MODULES = ("table", "jsonout", "display")
+ 
+ 
+diff --git a/tests/test_osinfo.py b/tests/test_osinfo.py
+new file mode 100644
+index 0000000..ff2c281
+--- /dev/null
++++ b/tests/test_osinfo.py
+@@ -0,0 +1,77 @@
++import unittest
++
++from tests import recorded
++from tojimari import osinfo
++
++
++class ParseOsReleaseTest(unittest.TestCase):
++    def test_recorded(self):
++        self.assertEqual(
++            osinfo.parse_os_release(recorded.OS_RELEASE),
++            {"name": "AlmaLinux", "version": "10.2"},
++        )
++
++    def test_key_order(self):
++        self.assertEqual(list(osinfo.parse_os_release("")), ["name", "version"])
++
++    def test_none_text(self):
++        self.assertEqual(
++            osinfo.parse_os_release(None), {"name": None, "version": None}
++        )
++
++    def test_missing_keys_not_filled(self):
++        # platform.freedesktop_os_release は NAME に "Linux" を補うが、ここでは補わない
++        self.assertEqual(
++            osinfo.parse_os_release('ID="almalinux"\nPRETTY_NAME="AlmaLinux 10.2"\n'),
++            {"name": None, "version": None},
++        )
++
++    def test_empty_values_are_none(self):
++        self.assertEqual(
++            osinfo.parse_os_release('NAME=""\nVERSION_ID=\n'),
++            {"name": None, "version": None},
++        )
++
++    def test_quotes(self):
++        self.assertEqual(
++            osinfo.parse_os_release("NAME='AlmaLinux'\nVERSION_ID=10.2\n"),
++            {"name": "AlmaLinux", "version": "10.2"},
++        )
++
++    def test_unescape(self):
++        r = osinfo.parse_os_release('NAME="A \\"b\\" \\$c \\\\d"\nVERSION_ID="1"\n')
++        self.assertEqual(r["name"], 'A "b" $c \\d')
++
++    def test_comments_and_bad_lines_skipped(self):
++        text = (
++            "# NAME=Commented\n"
++            "\n"
++            "this is not a line\n"
++            "NAME=AlmaLinux\n"
++            "VERSION_ID=10.2\n"
++        )
++        self.assertEqual(
++            osinfo.parse_os_release(text), {"name": "AlmaLinux", "version": "10.2"}
++        )
++
++    def test_last_value_wins(self):
++        r = osinfo.parse_os_release("VERSION_ID=10.1\nVERSION_ID=10.2\n")
++        self.assertEqual(r["version"], "10.2")
++
++    def test_crlf_and_spaces(self):
++        r = osinfo.parse_os_release('NAME="AlmaLinux"\r\n  VERSION_ID="10.2"  \r\n')
++        self.assertEqual(r, {"name": "AlmaLinux", "version": "10.2"})
++
++    def test_control_chars_kept_as_is(self):
++        # 置き換えは出力側（表は display、JSON は jsonout）で行う
++        r = osinfo.parse_os_release('NAME="Alma\x1b[31mLinux\x9b"\n')
++        self.assertEqual(r["name"], "Alma\x1b[31mLinux\x9b")
++
++    def test_paths_order(self):
++        self.assertEqual(
++            osinfo.OS_RELEASE_PATHS, ("/etc/os-release", "/usr/lib/os-release")
++        )
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_runner.py b/tests/test_runner.py
+index 9792b38..098c4a3 100644
+--- a/tests/test_runner.py
++++ b/tests/test_runner.py
+@@ -89,6 +89,28 @@ class SystemTest(unittest.TestCase):
+         self.assertIsNotNone(s.now().tzinfo)
+         self.assertIsInstance(s.running_kernel(), (str, type(None)))
+ 
++    def test_os_release_order(self):
++        with tempfile.TemporaryDirectory() as d:
++            first = os.path.join(d, "etc-os-release")
++            second = os.path.join(d, "lib-os-release")
++            with open(second, "w", encoding="utf-8") as f:
++                f.write('NAME="Second"\n')
++            paths = (first, second)
++            with mock.patch("tojimari.osinfo.OS_RELEASE_PATHS", paths):
++                # 1 つ目が無ければ 2 つ目を読む
++                self.assertEqual(System().os_release(), 'NAME="Second"\n')
++                with open(first, "w", encoding="utf-8") as f:
++                    f.write('NAME="First"\n')
++                self.assertEqual(System().os_release(), 'NAME="First"\n')
++            self.assertEqual(sorted(os.listdir(d)), ["etc-os-release", "lib-os-release"])
++
++    def test_os_release_none_when_missing(self):
++        with tempfile.TemporaryDirectory() as d:
++            paths = (os.path.join(d, "a"), os.path.join(d, "b"))
++            with mock.patch("tojimari.osinfo.OS_RELEASE_PATHS", paths):
++                self.assertIsNone(System().os_release())
++            self.assertEqual(os.listdir(d), [])
++
+     def test_timeout_constants(self):
+         self.assertEqual(runner.RPM_TIMEOUT, 30)
+         self.assertEqual(runner.DNF_TIMEOUT, 60)
+diff --git a/tests/test_table.py b/tests/test_table.py
+index 5612f0c..e823bd9 100644
+--- a/tests/test_table.py
++++ b/tests/test_table.py
+@@ -32,9 +32,10 @@ class RenderTest(unittest.TestCase):
+ 
+     def test_header_and_guarantee(self):
+         self.assertEqual(self.lines[0], "Tojimari check  2026-11-21 09:39 UTC")
+-        self.assertEqual(self.lines[1], notices.NOT_A_GUARANTEE)
+-        self.assertEqual(self.lines[2], "")
+-        self.assertEqual(self.lines[3], "[重点リスト]")
++        self.assertEqual(self.lines[1], "OS: AlmaLinux 10.2")
++        self.assertEqual(self.lines[2], notices.NOT_A_GUARANTEE)
++        self.assertEqual(self.lines[3], "")
++        self.assertEqual(self.lines[4], "[重点リスト]")
+         self.assertTrue(self.text.endswith("\n"))
+         self.assertFalse(self.text.endswith("\n\n"))
+ 
+@@ -151,6 +152,29 @@ class RenderTest(unittest.TestCase):
+         self.assertIn("[注意]", t)
+         self.assertTrue(t.startswith("Tojimari check"))
+ 
++    def test_os_line_missing_values(self):
++        for os_info, want in (
++            ({"name": "AlmaLinux", "version": None}, "OS: AlmaLinux -"),
++            ({"name": None, "version": "10.2"}, "OS: - 10.2"),
++            ({"name": None, "version": None}, "OS: - -"),
++        ):
++            r = copy.deepcopy(self.report)
++            r["system"]["os"] = os_info
++            self.assertEqual(table.render_table(r).split("\n")[1], want)
++
++    def test_os_line_absent_without_key(self):
++        r = copy.deepcopy(self.report)
++        del r["system"]["os"]
++        lines = table.render_table(r).split("\n")
++        self.assertEqual(lines[1], notices.NOT_A_GUARANTEE)
++        self.assertFalse(any(l.startswith("OS:") for l in lines))
++
++    def test_os_line_controls_replaced(self):
++        r = copy.deepcopy(self.report)
++        r["system"]["os"]["name"] = "Alma\x1b[31mLinux\x9b"
++        lines = table.render_table(r).split("\n")
++        self.assertEqual(lines[1], "OS: Alma\\x1b[31mLinux\\x9b 10.2")
++
+     def test_unknown_keys_ignored(self):
+         r = copy.deepcopy(self.report)
+         r["extra"] = 1
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..ee4c9b0 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -2,7 +2,7 @@
+ 
+ from datetime import timezone
+ 
+-from tojimari import display, history, notices, packages, processes, staleness
++from tojimari import display, history, notices, osinfo, packages, processes, staleness
+ from tojimari.runner import CommandError
+ 
+ FOCUS_PACKAGES = [
+@@ -188,6 +188,7 @@ def collect(system) -> dict:
+     except CommandError as err:
+         problem = notices.command_reason("dnf", err)
+ 
++    os_info = osinfo.parse_os_release(system.os_release())
+     running_kernel = system.running_kernel()
+     is_root = system.is_root()
+     now = system.now()
+@@ -216,8 +217,8 @@ def collect(system) -> dict:
+         "format": "tojimari-check",
+         "schema_version": 1,
+         "generated_at": _iso_utc(now),
++        "system": {"os": os_info, "running_kernel": running_kernel},
+         "run": {"is_root": is_root},
+-        "system": {"running_kernel": running_kernel},
+         "checks": {
+             "focus_packages": focus,
+             "user_installed": user_installed,
+diff --git a/tojimari/osinfo.py b/tojimari/osinfo.py
+new file mode 100644
+index 0000000..5d059dc
+--- /dev/null
++++ b/tojimari/osinfo.py
+@@ -0,0 +1,26 @@
++"""読み取り部。os-release の中身から OS の名前と版を読み取る。
++ファイルは開かない（読むのは runner.System.os_release だけ）。"""
++
++import re
++
++# os-release の決まりの順に探す
++OS_RELEASE_PATHS = ("/etc/os-release", "/usr/lib/os-release")
++
++_LINE = re.compile(r"^(?P<key>[A-Za-z0-9_]+)=(?P<quote>[\"']?)(?P<value>.*)(?P=quote)$")
++_UNESCAPE = re.compile(r"\\([\\$\"'`])")
++
++
++def parse_os_release(text: str | None) -> dict:
++    """{"name": NAME の値, "version": VERSION_ID の値} を返す。
++    text が None、キーが無い、値が空のときは、その項目を None にする。
++    platform.freedesktop_os_release と違い、無いキーを補わない。"""
++    values = {}
++    if text is not None:
++        for line in text.splitlines():
++            m = _LINE.match(line.strip())
++            if m is not None:
++                values[m.group("key")] = _UNESCAPE.sub(r"\1", m.group("value"))
++    return {
++        "name": values.get("NAME") or None,
++        "version": values.get("VERSION_ID") or None,
++    }
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..105b02b 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -7,7 +7,7 @@ import urllib.parse
+ from datetime import datetime, timezone
+ from typing import NamedTuple
+ 
+-from tojimari import history, packages, processes
++from tojimari import history, osinfo, packages, processes
+ 
+ RPM_TIMEOUT = 30
+ DNF_TIMEOUT = 60
+@@ -223,6 +223,14 @@ class System:
+     def history_last_upgrade(self):
+         return read_history_db(history.DB_PATH, history.query_last_upgrade)
+ 
++    def os_release(self) -> str | None:
++        """os-release の中身。どれも読めなければ None。"""
++        for path in osinfo.OS_RELEASE_PATHS:
++            text = _read_text(path)
++            if text is not None:
++                return text
++        return None
++
+     def running_kernel(self):
+         try:
+             return os.uname().release
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..f8064f2 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -188,6 +188,9 @@ def render_table(report: dict) -> str:
+     others = [n["message"] for n in notice_list if n["id"] != "not_a_guarantee"]
+ 
+     lines = [f"Tojimari check  {_format_time(report['generated_at'])}"]
++    os_info = report.get("system", {}).get("os")
++    if os_info is not None:
++        lines.append(f"OS: {_dash(os_info.get('name'))} {_dash(os_info.get('version'))}")
+     lines.extend(guarantee)
+ 
+     focus = report.get("checks", {}).get("focus_packages")

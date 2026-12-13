@@ -1,0 +1,116 @@
+{
+ "duration_api_ms": 249481,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 2.2956108,
+ "usage": {
+  "input_tokens": 64,
+  "cache_creation_input_tokens": 127855,
+  "cache_read_input_tokens": 3374574,
+  "output_tokens": 29880,
+  "output_tokens_details": {
+   "thinking_tokens": 6321
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 127855,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1464,
+    "cache_read_input_tokens": 141660,
+    "cache_creation_input_tokens": 1840,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1840
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 64,
+   "outputTokens": 29880,
+   "cacheReadInputTokens": 3374574,
+   "cacheCreationInputTokens": 127855,
+   "webSearchRequests": 0,
+   "costUSD": 2.2956108,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6321,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 127855,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01McWKM9ypNymGAjiAUKvdcD",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\nimport re\np='tests/test_check.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace('''             \"arch\": \"aarch64\", \"evr\": \"2.47.1-1.el10\", \"from_repo\": \"appstream\",\n             \"running\": False, \"systemd_service\": False},''','''             \"arch\": \"aarch64\", \"evr\": \"2.47.1-1.el10\", \"from_repo\": \"appstream\",\n             \"summary\": None, \"running\": False, \"systemd_service\": False},''',1)\ns=s.replace('''                [\"name\", \"epoch\", \"version\", \"release\", \"arch\", \"evr\", \"from_repo\",\n                 \"running\", \"systemd_service\"],''','''                [\"name\", \"epoch\", \"version\", \"release\", \"arch\", \"evr\", \"from_repo\",\n                 \"summary\", \"running\", \"systemd_service\"],''',1)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nsed -n 380,420p tests/test_check.py; grep -n \"^class \\|^if __name__\" tests/test_check.py",
+    "description": "Update expected entry shape in check tests"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01A4xu9NZHzLGfFqnNfw8nM1",
+   "tool_input": {
+    "command": "python3.12 -B -c \"\nfrom tests.test_table import with_ui, entry, section\nfrom tojimari import table\nr = with_ui(status='ok', method='history', packages=[entry('a','1.0',summary='same'),entry('a','2.0',summary='same'),entry('a','3.0',summary='changed'),entry('b','1.0',summary='same')])\nprint('\\n'.join(repr(l) for l in section(table.render_table(r))))\nfrom tests.test_table import report\nprint(''.join(section(table.render_table(report()))[0:0]))\nprint('\\n'.join(section(table.render_table(report()))))\n\"",
+    "description": "Print rendered user-installed table sections"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 74,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "後から入れたものの表の各行の最後に「説明」の列を足しました。中身は rpm の記録にあるパッケージの説明（`%{SUMMARY}`）です。テストは `python3.12 -m unittest` で 423 件すべて通っています（もとは 402 件）。ただし実機の AlmaLinux ではまだ動かしていません。コミットと push はしていません。\n\n**表の見た目**（値は架空のものです）\n```\n[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件\nパッケージ  バージョン     アーキ   入れた元   説明\ngh          2.65.0-1       aarch64  gh-cli     GitHub's official command line tool\ngit         2.47.1-1.el10  aarch64  appstream  Fast Version Control System\nhtop        3.3.0-5.el10   aarch64  epel       Interactive process viewer  <- 今動いている\n```\n- 説明が取れなかった行は `-` になります。\n- 同じパッケージの版が続くときは、説明が前の行と同じなら 2 行目から空けます。\n- JSON では、後から入れたものの各版に `summary`（文字列か null）が付きます。項目を足しただけなので `schema_version` は上げていません。\n\n**決めたこと**（`docs/` に先に書いてから実装しました）\n- **重点リストには足していません。** 依頼の範囲外で、重点リストには選んだ理由がすでに付いているためです。\n- **説明は rpm への別の問い合わせで取ります。** 説明はパッケージを作った人が書く自由な文です。今ある問い合わせに混ぜると、形が崩れたときに「後から入れたもの」の判定がずれたり、出力全体が止まったり（終了コード 1）するおそれがあります。それを避けるために分けました。読むのは手元の rpm の記録だけで、通信も書き込みもしません。\n- **形の崩れた行は読み飛ばします。** 同じ版の行が 2 つ以上あるときは、その版の説明を null にします。説明に改行と偽の行を入れて、別のパッケージの説明に見せかけるのを防ぐためです。\n- **説明の取得に失敗しても、一覧はそのまま出ます。** そのときは説明をすべて null にし、`[注意]` に新しい `summary_unavailable` で理由を出します。\n- **説明は切り詰めません。** 説明が長いと表の行が長くなります。\n\n**変えたファイル**\n- 文書: `docs/spec-1.1.md`（2.1）、`docs/output-1.1.md`（2.3・2.4・2.6・3.3・3.5）、`docs/requirements.md`\n- コード: `tojimari/packages.py`、`runner.py`、`check.py`、`notices.py`、`table.py`\n- テスト: `tests/recorded.py` と、`test_packages`・`test_runner`・`test_check`・`test_table`・`test_notices`。説明の読み取り、偽の行の防止、取れないとき、表の列の揃い、制御文字の置き換えを確かめるテストを足しました。\n\n**実機で確かめてほしいこと**\n`sudo python3 -B -m tojimari check` を実行し、説明の列に期待どおりの文が出るかを見てください。rpm の言語設定によっては、説明が日本語で出る可能性もあります。",
+ "ttft_ms": 980,
+ "type": "result",
+ "duration_ms": 255220,
+ "ttft_stream_ms": 881,
+ "time_to_request_ms": 201,
+ "first_content_frame_ms": 881,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

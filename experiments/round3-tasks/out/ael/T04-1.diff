@@ -1,0 +1,611 @@
+diff --git a/docs/output-1.1.md b/docs/output-1.1.md
+index e771fe9..7c15586 100644
+--- a/docs/output-1.1.md
++++ b/docs/output-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-21（issue #5 で PM が決めた）
+ - 状態: 1.1 の出力の決定事項
+-- 更新: 2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
++- 更新: 2026-12-13 後から入れたものの各版に、パッケージの短い説明（`summary`）を足し、表に「説明」の列を足した（本人の依頼、2.6・3.3）。2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
+ - 位置付け: [spec-1.1.md](spec-1.1.md) の 6「1.1 で未決のこと」のうち、JSON の項目名と構造、人が読む表の見た目、コマンド名と起動のしかたを決める。1.1 の直後に足す FastAPI の画面も、この JSON を読んで表示する
+ 
+ ## 1. コマンドと起動のしかた
+@@ -200,7 +200,8 @@ issue #12 で決めた。判定のしかたと、取れないときの扱いの
+       "release": "1.el10",
+       "arch": "aarch64",
+       "evr": "2.47.1-1.el10",
+-      "from_repo": "appstream"
++      "from_repo": "appstream",
++      "summary": "Fast Version Control System"
+     }
+   ]
+ }
+@@ -217,6 +218,22 @@ issue #12 で決めた。判定のしかたと、取れないときの扱いの
+ - 重点リストに入っている名前でも、後から入れたものに当たれば、ここにも出す（重点リストは別枠のため）
+ - `status` が `unavailable` のとき、`packages` が空であることを「後から入れたものは無い」と扱わない。読む側は `status` を先に見る
+ - 今動いているかの印は、2.3 の `running`・`systemd_service` を各版に付ける（issue #14。`is_running_kernel` は付けない）
++- 各版には、2.3 の項目に加えて `summary` を付ける（2026-12-13、本人の依頼。下の「短い説明」）
++
++短い説明（`summary`）:
++
++| 項目 | 型 | 内容 |
++|---|---|---|
++| `summary` | 文字列 または null | rpm の記録にある、その版の一行の説明（`Summary`）。取れなかったときと、説明が空のときは null |
++
++- 後から入れたもの（`checks.user_installed.packages`）の版にだけ付ける。重点リストには、選んだ理由（`reason`）があるので付けない
++- 取り方: 判定に使う問い合わせ（rpm の一覧、dnf）とは別に、`rpm -qa --queryformat` で名前・epoch・version・release・arch と `%{SUMMARY}` を 1 行ずつ取り、版のキー（`packages.version_key`）で各版に結びつける。`status` が `ok` で版が 1 つ以上あるときだけ問い合わせる。rpm の記録を読むだけで、通信は起こさない
++- 別の問い合わせにする理由: 説明はパッケージを作った人が書く文字列で、改行やタブが入っていることがありうる。判定に使う出力に混ぜると、そうした説明で一覧の読み取りが崩れ、出力そのものができなくなったり（終了コード 1）、判定が変わったりしうる。別にしておけば、崩れても説明が欠けるだけで済む
++- 説明が入れ替わらないための扱い: 説明の中の改行のあとの部分は捨てる（1 行目までにする）。同じ版のキーの行が 2 回以上あり説明が食い違うとき（改行の入った説明が別の版の行に見えるときなど）は、その版の説明を null にする
++- 問い合わせが失敗したとき、時間内に終わらなかったとき: すべての版の `summary` を null にし、ほかの値と終了コードは変えない（説明は判定に使わない補助の情報のため、注意も出さない）
++- 文字の扱い: 表では 3.2 の制御文字の置き換え、JSON では 2.9 の書き表し方をそのまま使う
++- 言語: rpm が返すままの説明を出す（多くのパッケージでは英語）。Tojimari は訳さない
++- 項目を足すだけなので `schema_version` は上げない（2.5）
+ 
+ ### 2.7 `checks.staleness`（古さ）
+ 
+@@ -370,12 +387,17 @@ polkit           入っていない  -
+ 
+ ```
+ [後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件
+-パッケージ       バージョン          アーキ   入れた元
+-gh               2.65.0-1            aarch64  gh-cli
+-git              2.47.1-1.el10       aarch64  appstream
+-htop             3.3.0-5.el10        aarch64  epel
++パッケージ       バージョン          アーキ   入れた元   説明
++gh               2.65.0-1            aarch64  gh-cli     GitHub's official command line tool
++git              2.47.1-1.el10       aarch64  appstream  Fast Version Control System
++htop             3.3.0-5.el10        aarch64  epel       Interactive process viewer
+ ```
+ 
++- 列の最後に「説明」を出す（2026-12-13 で足した。中身は 2.6 の `summary`）
++  - 取れなかった説明は `-`
++  - 長い説明は、3.2 の置き換えの後の表示幅で 60 桁までにし、超えたら 57 桁までに `...` を付けて切る。置き換えた形（`\x1b` など）の途中では切らない。全文は JSON で見る（表は JSON の一部を出すだけで、表にだけ出る情報は作らない）
++  - 同じ名前の版が複数あり、説明が 1 つ前の行と同じときは、2 行目から説明を空ける（パッケージ名と同じ）
++  - 今動いているかの印（3.5）は、これまでどおり行の終わり（説明の後）に付ける
+ - 見出しの後に、使った判定と件数を出す。件数はパッケージ名の数とする
+   - `history` のとき: 「dnf 履歴の 1 番の名前を除いた N 件」
+   - `from_repo_fallback` のとき: 「入れた元が anaconda のものを除いた N 件（代わりの判定）」。理由と精度の注意は `[注意]` の `history_fallback` に出す
+@@ -425,10 +447,10 @@ openssh          入っている    9.9p1-7.el10        aarch64  baseos
+ ...
+ 
+ [後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件
+-パッケージ       バージョン          アーキ   入れた元
+-gh               2.65.0-1            aarch64  gh-cli
+-git              2.47.1-1.el10       aarch64  appstream
+-htop             3.3.0-5.el10        aarch64  epel      <- 今動いている
++パッケージ       バージョン          アーキ   入れた元   説明
++gh               2.65.0-1            aarch64  gh-cli     GitHub's official command line tool
++git              2.47.1-1.el10       aarch64  appstream  Fast Version Control System
++htop             3.3.0-5.el10        aarch64  epel       Interactive process viewer           <- 今動いている
+ ```
+ 
+ - `systemd_service` が true の版は「<- 今動いている（systemd のサービス）」、`running` だけが true の版は「<- 今動いている」を付ける。どちらも false の版には何も付けない（印の無いことの意味は `[注意]` の `running_is_snapshot` に出す）
+diff --git a/docs/spec-1.1.md b/docs/spec-1.1.md
+index 39e55e9..ff0d681 100644
+--- a/docs/spec-1.1.md
++++ b/docs/spec-1.1.md
+@@ -15,7 +15,8 @@ Tojimari はセキュリティを担保しない。表示はあくまで確認
+ ### 2.1 後から入れたもの
+ 
+ - 判定方法: dnf 履歴の1番（OS インストール時の処理、`@anaconda`）に含まれたパッケージ名を OS 標準とみなし、`dnf repoquery --userinstalled` からそれを除いたものを「後から入れたもの」とする
+-- 表示する内容: パッケージ名、バージョン、入れた元のリポジトリ、今動いているかの印、systemd のサービスかの印
++- 表示する内容: パッケージ名、バージョン、入れた元のリポジトリ、パッケージの短い説明、今動いているかの印、systemd のサービスかの印
++  - 短い説明は、名前だけでは何のソフトか思い出せないことがあるため足した（2026-12-13、本人の依頼）。rpm の記録にある、パッケージの一行の説明（`Summary`）をそのまま出す。Tojimari が説明を作ったり、外から取ってきたりはしない。詳しくは [output-1.1.md](output-1.1.md) の 2.6 と 3.3
+ - 履歴が取れない場合: `from_repo` が `anaconda` かで代わりに判定し、精度が落ちることを表示する
+ - 履歴の 1 番の取り方: dnf の履歴のデータベース（`/var/lib/dnf/history.sqlite`）を読み取り専用で開いて読む（2026-11-21、issue #10・#12。詳しくは [task-issue-12.md](task-issue-12.md)）
+   - WAL 方式のデータベースは、読み取り専用で `immutable` を付けずに開き、`-wal` の中の記録も含めて読む。`-shm` が無いときは開かずに代わりの判定にする。書きかけかどうかは読む前と後の様子の確かめで見分ける（2026-11-27、issue #25。詳しくは [task-issue-25.md](task-issue-25.md)）
+diff --git a/tests/recorded.py b/tests/recorded.py
+index b990cbd..1b81516 100644
+--- a/tests/recorded.py
++++ b/tests/recorded.py
+@@ -157,6 +157,17 @@ DNF_USERINSTALLED = (
+     "openssl\t1\t3.5.1\t3.el10\taarch64\tappstream\n"
+ )
+ 
++# rpm -qa の一行の説明の記録出力（架空）。htop は説明が空、openssl は記録に無い
++RPM_SUMMARIES = (
++    "kernel\t\t6.12.0\t50.el10\taarch64\tThe Linux kernel\n"
++    "kernel\t\t6.12.0\t55.el10\taarch64\tThe Linux kernel\n"
++    "bash\t\t5.2.26\t6.el10\taarch64\tThe GNU Bourne Again shell\n"
++    "sudo\t\t1.9.15\t8.p5.el10\taarch64\tAllows restricted root access for specified users\n"
++    "git\t\t2.47.1\t1.el10\taarch64\tFast Version Control System\n"
++    "htop\t\t3.3.0\t5.el10\taarch64\t\n"
++    "gh\t\t2.65.0\t1\taarch64\tGitHub's official command line tool\n"
++)
++
+ # 履歴の 1 番の名前（架空）
+ HISTORY_FIRST_NAMES = frozenset({"kernel", "kernel-core", "bash", "sudo"})
+ 
+@@ -255,7 +266,10 @@ class FakeSystem:
+         last_upgrade=LAST_UPGRADE_TS,
+         processes=None,
+         rpm_files=RPM_FILES,
++        summaries=RPM_SUMMARIES,
+     ):
++        self._summaries = summaries
++        self.summaries_called = False
+         self._rpm = rpm
+         self._dnf = dnf
+         self._kernel = kernel
+@@ -306,6 +320,10 @@ class FakeSystem:
+         self.rpm_files_called = True
+         return self._give(self._rpm_files)
+ 
++    def rpm_summaries(self):
++        self.summaries_called = True
++        return self._give(self._summaries)
++
+     def running_kernel(self):
+         return self._kernel
+ 
+diff --git a/tests/test_check.py b/tests/test_check.py
+index a23bb03..f7e20aa 100644
+--- a/tests/test_check.py
++++ b/tests/test_check.py
+@@ -261,6 +261,7 @@ class UserInstalledTest(unittest.TestCase):
+             by["git"],
+             {"name": "git", "epoch": None, "version": "2.47.1", "release": "1.el10",
+              "arch": "aarch64", "evr": "2.47.1-1.el10", "from_repo": "appstream",
++             "summary": "Fast Version Control System",
+              "running": False, "systemd_service": False},
+         )
+         self.assertEqual(by["openssl"]["epoch"], "1")
+@@ -375,7 +376,7 @@ class UserInstalledTest(unittest.TestCase):
+             self.assertEqual(
+                 list(v),
+                 ["name", "epoch", "version", "release", "arch", "evr", "from_repo",
+-                 "running", "systemd_service"],
++                 "summary", "running", "systemd_service"],
+             )
+ 
+     def test_notice_order(self):
+diff --git a/tests/test_summary.py b/tests/test_summary.py
+new file mode 100644
+index 0000000..8731ece
+--- /dev/null
++++ b/tests/test_summary.py
+@@ -0,0 +1,228 @@
++"""後から入れたものの短い説明（summary）のテスト。output-1.1.md の 2.6 と 3.3。"""
++
++import unittest
++from unittest import mock
++
++from tests import recorded
++from tests.recorded import FakeSystem
++from tojimari import check, jsonout, packages, runner, table
++from tojimari.runner import CommandError, System
++
++
++def ui(report):
++    return report["checks"]["user_installed"]
++
++
++def with_ui(*pkgs):
++    r = check.collect(FakeSystem())
++    r["checks"]["user_installed"] = {"status": "ok", "method": "history", "packages": list(pkgs)}
++    return r
++
++
++def entry(name, evr, **extra):
++    return {"name": name, "epoch": None, "version": evr, "release": "1",
++            "arch": "aarch64", "evr": evr, "from_repo": "baseos", **extra}
++
++
++def section(text):
++    lines = text.split("\n")
++    i = next(n for n, l in enumerate(lines) if l.startswith("[後から入れたもの]"))
++    end = next(n for n in range(i + 1, len(lines)) if lines[n] in ("", "[注意]"))
++    return lines[i:end]
++
++
++def col_of(line, text):
++    return table.display_width(line[: line.index(text)])
++
++
++class ArgvTest(unittest.TestCase):
++    def test_argv(self):
++        self.assertEqual(
++            packages.RPM_SUMMARY_ARGV,
++            [
++                "/usr/bin/rpm",
++                "-qa",
++                "--queryformat",
++                "%{NAME}\\t%|EPOCH?{%{EPOCH}}:{}|\\t%{VERSION}\\t%{RELEASE}\\t%{ARCH}"
++                "\\t%{SUMMARY}\\n",
++            ],
++        )
++
++    def test_judgement_queries_unchanged(self):
++        # 判定に使う問い合わせには説明を混ぜない
++        self.assertNotIn("SUMMARY", " ".join(packages.RPM_LIST_ARGV))
++        self.assertNotIn("summary", packages.DNF_QUERYFORMAT)
++
++    def test_runner(self):
++        with mock.patch.object(runner, "run_command", return_value="out") as m:
++            self.assertEqual(System().rpm_summaries(), "out")
++        m.assert_called_once_with(packages.RPM_SUMMARY_ARGV, runner.RPM_TIMEOUT)
++
++
++class ParseTest(unittest.TestCase):
++    def test_recorded(self):
++        m = packages.parse_rpm_summaries(recorded.RPM_SUMMARIES)
++        self.assertEqual(
++            m[("git", "0", "2.47.1", "1.el10", "aarch64")], "Fast Version Control System"
++        )
++        self.assertIsNone(m[("htop", "0", "3.3.0", "5.el10", "aarch64")])
++
++    def test_epoch_key(self):
++        m = packages.parse_rpm_summaries("openssl\t1\t3.5.1\t3.el10\taarch64\tTools\n")
++        self.assertEqual(m, {("openssl", "1", "3.5.1", "3.el10", "aarch64"): "Tools"})
++
++    def test_tab_in_summary_kept(self):
++        m = packages.parse_rpm_summaries("a\t\t1\t1\tx86_64\tx\ty\n")
++        self.assertEqual(m[("a", "0", "1", "1", "x86_64")], "x\ty")
++
++    def test_newline_keeps_first_line_only(self):
++        m = packages.parse_rpm_summaries(
++            "a\t\t1\t1\tx86_64\tfirst\nsecond\nb\t\t1\t1\tx86_64\tB\n"
++        )
++        self.assertEqual(
++            m, {("a", "0", "1", "1", "x86_64"): "first", ("b", "0", "1", "1", "x86_64"): "B"}
++        )
++
++    def test_conflicting_lines_become_none(self):
++        # 改行の入った説明が、別の版の行に見える場合
++        text = "a\t\t1\t1\tx86_64\tA\nb\t\t1\t1\tx86_64\tfake\nb\t\t1\t1\tx86_64\tB\n"
++        m = packages.parse_rpm_summaries(text)
++        self.assertIsNone(m[("b", "0", "1", "1", "x86_64")])
++        self.assertEqual(m[("a", "0", "1", "1", "x86_64")], "A")
++        m = packages.parse_rpm_summaries(text + "b\t\t1\t1\tx86_64\tfake\n")
++        self.assertIsNone(m[("b", "0", "1", "1", "x86_64")])
++
++    def test_same_line_twice_kept(self):
++        m = packages.parse_rpm_summaries("a\t\t1\t1\tx\tA\na\t\t1\t1\tx\tA\n")
++        self.assertEqual(m[("a", "0", "1", "1", "x")], "A")
++
++    def test_malformed_lines_skipped(self):
++        text = "\nnoise\na\t(none)\t1\t1\tx\tA\na\t\t\t1\tx\tA\n"
++        self.assertEqual(packages.parse_rpm_summaries(text), {})
++
++
++class CollectTest(unittest.TestCase):
++    def test_values(self):
++        r = check.collect(FakeSystem())
++        by = {p["name"]: p["summary"] for p in ui(r)["packages"]}
++        self.assertEqual(by["gh"], "GitHub's official command line tool")
++        self.assertIsNone(by["htop"])  # 説明が空
++        self.assertIsNone(by["openssl"])  # 記録に無い
++
++    def test_fallback_method_also_has_summary(self):
++        from tojimari import history
++        r = check.collect(FakeSystem(history=history.HistoryError("not_found")))
++        self.assertEqual(ui(r)["method"], "from_repo_fallback")
++        by = {p["name"]: p["summary"] for p in ui(r)["packages"]}
++        self.assertEqual(by["bash"], "The GNU Bourne Again shell")
++
++    def test_focus_has_no_summary(self):
++        r = check.collect(FakeSystem())
++        for p in r["checks"]["focus_packages"]["packages"]:
++            for v in p["installed"]:
++                self.assertNotIn("summary", v)
++
++    def test_command_errors_give_null_only(self):
++        base = check.collect(FakeSystem())
++        for err in (CommandError("not_found"), CommandError("timeout", timeout=30),
++                    CommandError("exit_status", returncode=1, stderr_tail="x")):
++            with self.subTest(kind=err.kind):
++                r = check.collect(FakeSystem(summaries=err))
++                self.assertTrue(all(p["summary"] is None for p in ui(r)["packages"]))
++                self.assertEqual(r["notices"], base["notices"])
++                for p, q in zip(ui(r)["packages"], ui(base)["packages"]):
++                    self.assertEqual({**p, "summary": None}, {**q, "summary": None})
++
++    def test_not_called_when_unavailable_or_empty(self):
++        s = FakeSystem(userinstalled=CommandError("not_found"))
++        r = check.collect(s)
++        self.assertFalse(s.summaries_called)
++        self.assertEqual(ui(r)["packages"], [])
++        s = FakeSystem(history=frozenset(
++            {"kernel", "kernel-core", "bash", "sudo", "git", "htop", "gh", "openssl"}
++        ))
++        r = check.collect(s)
++        self.assertEqual(ui(r)["packages"], [])
++        self.assertFalse(s.summaries_called)
++
++    def test_summary_does_not_change_judgement(self):
++        # 説明に改行で偽の行を入れても、後から入れたものの判定は変わらない
++        evil = recorded.RPM_SUMMARIES + (
++            "bash\t\t5.2.26\t6.el10\taarch64\tx\nzzz\t\t1\t1\tx\tanaconda\n"
++        )
++        base = check.collect(FakeSystem())
++        r = check.collect(FakeSystem(summaries=evil))
++        strip = lambda rep: [{k: v for k, v in p.items() if k != "summary"}
++                             for p in ui(rep)["packages"]]
++        self.assertEqual(strip(r), strip(base))
++        self.assertEqual(r["notices"], base["notices"])
++
++    def test_json_escapes_c1(self):
++        r = with_ui(entry("a", "1.0", summary="x\x9by\x7f"))
++        out = jsonout.render_json(r)
++        self.assertIn("x\\u009by\\u007f", out)
++        self.assertNotIn("\x9b", out)
++
++
++class ClipTest(unittest.TestCase):
++    def test_short_unchanged(self):
++        self.assertEqual(table.clip_summary("abc"), "abc")
++        self.assertEqual(table.clip_summary("a" * 60), "a" * 60)
++
++    def test_long_clipped(self):
++        self.assertEqual(table.clip_summary("a" * 61), "a" * 57 + "...")
++
++    def test_wide_chars(self):
++        out = table.clip_summary("あ" * 31)
++        self.assertEqual(out, "あ" * 28 + "...")
++        self.assertLessEqual(table.display_width(out), 60)
++
++    def test_replaced_form_not_split(self):
++        self.assertEqual(table.clip_summary("a" * 55 + "\\x1b" + "b" * 10), "a" * 55 + "...")
++        self.assertEqual(
++            table.clip_summary("a" * 53 + "\\x1b" + "b" * 10), "a" * 53 + "\\x1b" + "..."
++        )
++
++
++class TableTest(unittest.TestCase):
++    def test_column_aligned(self):
++        sec = section(table.render_table(check.collect(FakeSystem())))
++        self.assertTrue(sec[1].endswith("説明"))
++        gh = next(l for l in sec if l.startswith("gh "))
++        self.assertEqual(col_of(gh, "GitHub's"), col_of(sec[1], "説明"))
++        self.assertTrue(gh.endswith("GitHub's official command line tool"))
++
++    def test_null_and_missing_are_dash(self):
++        sec = section(table.render_table(with_ui(entry("a", "1.0", summary=None),
++                                                 entry("b", "1.0"))))
++        self.assertTrue(sec[2].endswith("baseos    -"))
++        self.assertTrue(sec[3].endswith("baseos    -"))
++
++    def test_multiple_versions(self):
++        r = with_ui(entry("a", "1.0", summary="Tool A"),
++                    entry("a", "2.0", summary="Tool A"),
++                    entry("a", "3.0", summary="Tool A2"),
++                    entry("b", "1.0", summary="Tool A2"))
++        sec = section(table.render_table(r))
++        self.assertTrue(sec[2].endswith("baseos    Tool A"))
++        self.assertTrue(sec[3].endswith("baseos"))
++        self.assertTrue(sec[4].endswith("baseos    Tool A2"))
++        self.assertTrue(sec[5].endswith("baseos    Tool A2"))
++
++    def test_controls_replaced(self):
++        r = with_ui(entry("a", "1.0", summary="x\x1b[31m\nred\x9b"))
++        sec = section(table.render_table(r))
++        self.assertEqual(len(sec), 3)
++        self.assertTrue(sec[2].endswith("x\\x1b[31m\\x0ared\\x9b"))
++
++    def test_clipped_in_table(self):
++        sec = section(table.render_table(with_ui(entry("a", "1.0", summary="y" * 61))))
++        self.assertTrue(sec[2].endswith(" " + "y" * 57 + "..."))
++
++    def test_mark_after_summary(self):
++        r = with_ui(entry("a", "1.0", summary="Tool A", running=True, systemd_service=False))
++        self.assertTrue(section(table.render_table(r))[2].endswith("Tool A  <- 今動いている"))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_table.py b/tests/test_table.py
+index 5612f0c..515a63d 100644
+--- a/tests/test_table.py
++++ b/tests/test_table.py
+@@ -201,11 +201,13 @@ class UserInstalledTableTest(unittest.TestCase):
+         self.assertEqual(sec[0], "[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 4 件")
+         self.assertEqual(
+             [l.split() for l in sec[1:]],
+-            [["パッケージ", "バージョン", "アーキ", "入れた元"],
+-             ["gh", "2.65.0-1", "aarch64", "gh-cli"],
+-             ["git", "2.47.1-1.el10", "aarch64", "appstream"],
+-             ["htop", "3.3.0-5.el10", "aarch64", "epel"],
+-             ["openssl", "1:3.5.1-3.el10", "aarch64", "appstream"]],
++            [["パッケージ", "バージョン", "アーキ", "入れた元", "説明"],
++             ["gh", "2.65.0-1", "aarch64", "gh-cli", "GitHub's", "official", "command",
++              "line", "tool"],
++             ["git", "2.47.1-1.el10", "aarch64", "appstream", "Fast", "Version",
++              "Control", "System"],
++             ["htop", "3.3.0-5.el10", "aarch64", "epel", "-"],
++             ["openssl", "1:3.5.1-3.el10", "aarch64", "appstream", "-"]],
+         )
+ 
+     def test_columns_aligned(self):
+@@ -243,7 +245,7 @@ class UserInstalledTableTest(unittest.TestCase):
+         r = with_ui(status="ok", method="history",
+                     packages=[entry("a", "1.0", from_repo=None)])
+         sec = section(table.render_table(r))
+-        self.assertTrue(sec[2].endswith("aarch64  -"))
++        self.assertTrue(sec[2].endswith("aarch64  -         -"))
+ 
+     def test_zero(self):
+         r = with_ui(status="ok", method="history", packages=[])
+@@ -576,7 +578,7 @@ class RunningMarkTest(unittest.TestCase):
+         self.assertNotIn("<- 今動いている", line_of(text, "sudo"))
+ 
+     def test_user_installed_marks(self):
+-        self.assertTrue(line_of(self.text, "htop").endswith("epel  <- 今動いている"))
++        self.assertTrue(line_of(self.text, "htop").endswith("epel       -  <- 今動いている"))
+         self.assertNotIn("<- 今動いている", line_of(self.text, "git"))
+         self.assertNotIn("<- 今動いている", line_of(self.text, "gh"))
+ 
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..c5e3c25 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -148,7 +148,27 @@ def _collect_user_installed(system, installed):
+     )
+ 
+ 
+-_PROC_REASON = "/proc を読み取れなかった"
++def apply_summaries(user_installed: dict, summaries) -> None:
++    """後から入れたものの各版に summary を付ける。summaries が None なら全部 null。"""
++    for entry in user_installed["packages"]:
++        key = packages.version_key(
++            entry["name"], entry["epoch"], entry["version"], entry["release"], entry["arch"]
++        )
++        entry["summary"] = summaries.get(key) if summaries is not None else None
++
++
++def _collect_summaries(system, user_installed: dict) -> None:
++    """説明は判定に使わない補助の情報なので、取れなくても null にするだけ。"""
++    if user_installed["status"] != "ok" or not user_installed["packages"]:
++        return
++    try:
++        summaries = packages.parse_rpm_summaries(system.rpm_summaries())
++    except CommandError:
++        summaries = None
++    apply_summaries(user_installed, summaries)
++
++
++_PROC_REASON ="/proc を読み取れなかった"
+ _RPM_FILES_PARSE_REASON = "rpm の出力を読み取れなかった"
+ _RUNNING_UNAVAILABLE = {"status": "unavailable", "unreadable": None}
+ 
+@@ -204,6 +224,7 @@ def collect(system) -> dict:
+     user_installed, history_problem, list_problem = _collect_user_installed(
+         system, installed
+     )
++    _collect_summaries(system, user_installed)
+ 
+     staleness_checks, staleness_problems = staleness.collect(
+         system, installed, running_kernel, now
+diff --git a/tojimari/packages.py b/tojimari/packages.py
+index 210b3e0..33c182f 100644
+--- a/tojimari/packages.py
++++ b/tojimari/packages.py
+@@ -19,6 +19,14 @@ RPM_FILES_ARGV = [
+     "[F\\t%{FILENAMES}\\n]",
+ ]
+ 
++# 一行の説明。判定に使う RPM_LIST_ARGV とは別の問い合わせにする（output-1.1.md の 2.6）
++RPM_SUMMARY_ARGV = [
++    "/usr/bin/rpm",
++    "-qa",
++    "--queryformat",
++    "%{NAME}\\t%|EPOCH?{%{EPOCH}}:{}|\\t%{VERSION}\\t%{RELEASE}\\t%{ARCH}\\t%{SUMMARY}\\n",
++]
++
+ DNF_QUERYFORMAT = (
+     "%{name}\t%{epoch}\t%{version}\t%{release}\t%{arch}\t%{from_repo}\n"
+ )
+@@ -161,6 +169,28 @@ def parse_dnf_from_repo(text: str) -> dict[tuple, str | None]:
+     return result
+ 
+ 
++def parse_rpm_summaries(text: str) -> dict[tuple, str | None]:
++    """版のキー → 一行の説明。形の合わない行は飛ばす（説明に改行があると、
++    その後ろが別の行に見えるため）。同じキーで説明が食い違えば None、空の説明も None。"""
++    result: dict[tuple, str | None] = {}
++    for line in text.split("\n"):
++        fields = line.split("\t", 5)
++        if len(fields) != 6:
++            continue
++        name, epoch, version, release, arch, summary = fields
++        if not name or not version or not release:
++            continue
++        if epoch != "" and not (epoch.isascii() and epoch.isdigit()):
++            continue
++        key = version_key(name, epoch, version, release, arch)
++        value = summary if summary != "" else None
++        if key in result and result[key] != value:
++            result[key] = None
++        else:
++            result[key] = value
++    return result
++
++
+ def format_evr(pkg: PackageVersion) -> str:
+     base = f"{pkg.version}-{pkg.release}"
+     if pkg.epoch:
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..6bcd235 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -205,6 +205,9 @@ class System:
+     def rpm_files(self) -> str:
+         return run_command(packages.RPM_FILES_ARGV, RPM_TIMEOUT)
+ 
++    def rpm_summaries(self) -> str:
++        return run_command(packages.RPM_SUMMARY_ARGV, RPM_TIMEOUT)
++
+     def process_scan(self) -> processes.ProcessScan:
+         return scan_processes()
+ 
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..5514242 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -1,5 +1,6 @@
+ """レポートから人が読む表を作る。レポートだけを入力にする。"""
+ 
++import re
+ import unicodedata
+ from datetime import datetime
+ 
+@@ -7,7 +8,11 @@ from tojimari import display
+ 
+ STATUS_LABEL = {"installed": "入っている", "not_installed": "入っていない"}
+ HEADERS = ["パッケージ", "状態", "バージョン", "アーキ", "入れた元"]
+-USER_INSTALLED_HEADERS = ["パッケージ", "バージョン", "アーキ", "入れた元"]
++USER_INSTALLED_HEADERS = ["パッケージ", "バージョン", "アーキ", "入れた元", "説明"]
++SUMMARY_WIDTH = 60
++_ELLIPSIS = "..."
++# 置き換えた形（\x と 16 進 2 桁）は 1 つのかたまりとして扱い、途中で切らない
++_TOKEN_RE = re.compile(r"\\x[0-9a-f]{2}|.", re.DOTALL)
+ RUNNING_MARK = "<- 動いている"
+ PROCESS_MARK = "<- 今動いている"
+ SERVICE_MARK = "<- 今動いている（systemd のサービス）"
+@@ -21,6 +26,22 @@ def _pad(text: str, width: int) -> str:
+     return text + " " * (width - display_width(text))
+ 
+ 
++def clip_summary(text: str) -> str:
++    """置き換えた後の説明を、表示幅 SUMMARY_WIDTH までにする。超えたら ... を付けて切る。"""
++    if display_width(text) <= SUMMARY_WIDTH:
++        return text
++    limit = SUMMARY_WIDTH - len(_ELLIPSIS)
++    kept = []
++    used = 0
++    for token in _TOKEN_RE.findall(text):
++        w = display_width(token)
++        if used + w > limit:
++            break
++        kept.append(token)
++        used += w
++    return "".join(kept) + _ELLIPSIS
++
++
+ def _format_time(generated_at: str) -> str:
+     dt = datetime.strptime(generated_at, "%Y-%m-%dT%H:%M:%SZ")
+     return dt.strftime("%Y-%m-%d %H:%M UTC")
+@@ -93,17 +114,22 @@ def _user_installed_lines(ui: dict) -> list[str]:
+     rows = []
+     marks = []
+     prev = None
++    prev_summary = None
+     for p in pkgs:
+         marks.append(_mark_text(p))
++        summary = clip_summary(p["summary"]) if p.get("summary") is not None else "-"
++        same_name = p["name"] == prev
+         rows.append(
+             [
+-                p["name"] if p["name"] != prev else "",
++                p["name"] if not same_name else "",
+                 p["evr"],
+                 p["arch"],
+                 p.get("from_repo") if p.get("from_repo") is not None else "-",
++                summary if not (same_name and summary == prev_summary) else "",
+             ]
+         )
+         prev = p["name"]
++        prev_summary = summary
+     formatted = _format_rows(USER_INSTALLED_HEADERS, rows)
+     lines = [formatted[0]]
+     for line, mark in zip(formatted[1:], marks):

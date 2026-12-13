@@ -1,0 +1,140 @@
+{
+ "duration_api_ms": 174151,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 1.6341378000000002,
+ "usage": {
+  "input_tokens": 50,
+  "cache_creation_input_tokens": 100096,
+  "cache_read_input_tokens": 2105649,
+  "output_tokens": 20602,
+  "output_tokens_details": {
+   "thinking_tokens": 4926
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 100096,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1056,
+    "cache_read_input_tokens": 115544,
+    "cache_creation_input_tokens": 197,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 197
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 50,
+   "outputTokens": 20602,
+   "cacheReadInputTokens": 2105649,
+   "cacheCreationInputTokens": 100096,
+   "webSearchRequests": 0,
+   "costUSD": 1.6341378000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4926,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 100096,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01GkfzQfqPUTRi5jmM8uC3JQ",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\np='docs/requirements.md'\ns=open(p,encoding='utf-8').read()\nold='- 更新: 2026-11-27 Tojimari を起動した'\nnew='- 更新: 2026-12-13 後から入れたものの一覧に、パッケージの短い説明（rpm の Summary）を足した（本人の依頼。名前だけでは何のソフトか思い出せないことがあるため。[spec-1.1.md](spec-1.1.md) の 2.1、[output-1.1.md](output-1.1.md) の 2.6・3.3）。2026-11-27 Tojimari を起動した'\nassert s.count(old)==1\nopen(p,'w',encoding='utf-8').write(s.replace(old,new))\nEOF",
+    "description": "Add update note to requirements.md"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01Bg4scSuyzCy8hvHV1MrMzC",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\np='tojimari/table.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace('USER_INSTALLED_HEADERS = [\"パッケージ\", \"バージョン\", \"アーキ\", \"入れた元\"]','USER_INSTALLED_HEADERS = [\"パッケージ\", \"バージョン\", \"アーキ\", \"入れた元\", \"説明\"]',1)\nold='''                p.get(\"from_repo\") if p.get(\"from_repo\") is not None else \"-\",\n            ]\n        )\n        prev = p[\"name\"]'''\nnew='''                p.get(\"from_repo\") if p.get(\"from_repo\") is not None else \"-\",\n                \"\" if p[\"name\"] == prev else _dash(p.get(\"summary\")),\n            ]\n        )\n        prev = p[\"name\"]'''\nassert s.count(old)==1\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\ngit diff --stat",
+    "description": "Add 説明 column to user-installed table"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_013RgYkgQVa4otFm2c2L6pjC",
+   "tool_input": {
+    "command": "python3.12 -B -m unittest 2>&1 | tail -60",
+    "description": "Run test suite"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_014afKJg8E7qv88FaZjT93Mj",
+   "tool_input": {
+    "command": "python3.12 -B -m unittest",
+    "description": "Run test suite"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01Gdey1WKxvKE7SS2irnj34V",
+   "tool_input": {
+    "command": "python3.12 -B -c \"\nfrom tests.recorded import FakeSystem\nfrom tojimari import check, table\nprint(table.render_table(check.collect(FakeSystem())))\" | sed -n '/後から入れたもの/,/^$/p'; git status --short",
+    "description": "Render sample table and show git status"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 53,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "「後から入れたもの」の表で、各パッケージの行のいちばん右に「説明」の列を足しました。中身はパッケージに書かれている短い説明（rpm の Summary）です。手元のテストは全部通りましたが（406 件）、実機の AlmaLinux ではまだ確かめていません。コミットと push はしていません。\n\n**出力の例**（値は架空）\n```\n[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件\nパッケージ  バージョン     アーキ   入れた元   説明\ngh          2.65.0-1       aarch64  gh-cli     GitHub's official command line tool\ngit         2.47.1-1.el10  aarch64  appstream  Fast Version Control System\nhtop        3.3.0-5.el10   aarch64  epel       Interactive process viewer  <- 今動いている\n```\n\n**決めたこと**\n- **取り方:** すでに呼んでいる `dnf repoquery --userinstalled` の `--queryformat` に `%{summary}` を 1 つ足しただけで、呼ぶコマンドは増やしていません。説明の取り込みでつまずいても、ほかの表示には響かない作りです。\n- **表示:**\n  - 説明が取れなかったときは `-` を出します。\n  - 同じ名前の版が複数あるときは、名前と同じく 2 行目からは説明も空けます。\n  - 長い説明も切りません。\n  - 制御文字は、ほかの列と同じく見える形に置き換えます。\n- **JSON:** 後から入れたものの各版に `summary`（文字列か null）を足しました。項目を足しただけなので `schema_version` は 1 のままです。\n- **重点リスト:** 説明は出していません。もともと「選んだ理由」を出しているためです。\n- **言語:** 説明はパッケージを作った側が書いた文なので、多くは英語です。Tojimari では訳しません。\n\n**変えたファイル**\n- 文書: `docs/spec-1.1.md`（2.1）、`docs/output-1.1.md`（2.3・2.6・3.3・3.5 の例）、`docs/requirements.md`（更新の記録）\n- コード: `tojimari/packages.py`、`tojimari/check.py`、`tojimari/table.py`\n- テスト: 記録出力を説明つきの形に直し、テストを足しました。説明の中のタブ、空の説明、改行が入った説明、取れないとき、重点リストに出ないこと、表の列のそろい方を確かめています。\n\n**実機で確かめてほしいこと**\n1. `sudo python3 -B -m tojimari check` を実行して、「説明」の列に中身が入ること。dnf 4.20 なら `%{summary}` は使えるはずですが、実機ではまだ見ていません。\n2. もし説明の列が全部 `-` になったり、「後から入れたもの」が「確認できませんでした」になったりしたら、dnf がこの書き方に対応していない可能性があります。その場合は知らせてください。",
+ "ttft_ms": 1280,
+ "type": "result",
+ "duration_ms": 178078,
+ "ttft_stream_ms": 966,
+ "time_to_request_ms": 213,
+ "first_content_frame_ms": 966,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,698 @@
+diff --git a/docs/output-1.1.md b/docs/output-1.1.md
+index e771fe9..f235943 100644
+--- a/docs/output-1.1.md
++++ b/docs/output-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-21（issue #5 で PM が決めた）
+ - 状態: 1.1 の出力の決定事項
+-- 更新: 2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
++- 更新: 2026-12-13 重点リストの各項目に主な設定ファイルの最終更新日時（`config`）と、注意の `config_mtime_scope` を足した（本人の依頼、2.2・2.4・3.6）。要件は [task-focus-config-mtime.md](task-focus-config-mtime.md)。2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
+ - 位置付け: [spec-1.1.md](spec-1.1.md) の 6「1.1 で未決のこと」のうち、JSON の項目名と構造、人が読む表の見た目、コマンド名と起動のしかたを決める。1.1 の直後に足す FastAPI の画面も、この JSON を読んで表示する
+ 
+ ## 1. コマンドと起動のしかた
+@@ -117,6 +117,23 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `reason` | 文字列 | 選んだ理由（spec-1.1.md の 2.2 の表の文言） |
+ | `status` | 文字列 | `installed`（rpm の記録にある）、`not_installed`（rpm の記録にない） |
+ | `installed` | 配列 | 入っている版（2.3）。`not_installed` なら空配列 |
++| `config` | オブジェクト または null | 主な設定ファイルとその最終更新日時（下の表）。主な設定ファイルを決めていないパッケージは null |
++
++`config`（2026-12-13 に足した。[task-focus-config-mtime.md](task-focus-config-mtime.md)）:
++
++```json
++{"path": "/etc/ssh/sshd_config", "status": "ok", "modified_at": "2026-11-20T10:00:00Z"}
++```
++
++| 項目 | 型 | 内容 |
++|---|---|---|
++| `path` | 文字列 | 主な設定ファイルのパス（Tojimari が固定で持つもの） |
++| `status` | 文字列 | `ok`（更新時刻が取れた）、`not_found`（ファイルが無い）、`unavailable`（権限などで更新時刻を確認できなかった） |
++| `modified_at` | 文字列 または null | ファイルの最終更新時刻（mtime。UTC、ISO 8601、秒まで、末尾 `Z`。秒の端数は切り捨て）。`ok` 以外は null |
++
++- ファイルの中身は読まない。シンボリックリンクはたどった先の時刻を出す
++- パッケージが入っていない（`not_installed`）ときも、ファイルがあれば出す
++- `config` が無い（キーそのものが無い）レポートは、この版より前のもので、確認していないものとして扱う
+ 
+ - `packages` の並びは spec-1.1.md の 2.2 の表の順（kernel、openssh-server、openssh、openssl-libs、glibc、sudo、systemd、polkit）に固定する
+ - `from_repo_available`: 入れた元のリポジトリを dnf から取得できたか。false のとき、各版の `from_repo` はすべて null になり、`notices` にその旨が入る
+@@ -156,6 +173,7 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `not_a_guarantee` | 常に | この表示は確認の補助であり、安全であることを示すものではない |
+ | `scope` | 常に | 表示対象は dnf（rpm）で入れたものと重点リストだけ。パッケージ管理の外で個別にビルド・配置したもの、pip などの言語ごとのパッケージ管理で入れたもの、Docker コンテナの中身は表示しない。表示されないことを「入っていない」と扱わない |
+ | `running_is_snapshot` | 常に | 「今動いている」はその瞬間の様子。印がないことを「使っていない」と扱わない。Docker コンテナの中で動いているものには印を付けない。印は実行ファイルのパスで付けるので、更新した後に再起動していないプロセスは新しい版の印として出る（issue #14 で後ろの 2 文を足した） |
++| `config_mtime_scope` | 常に（2026-12-13 に足した） | 設定の最終更新は、パッケージごとに Tojimari が決めた主な設定ファイル 1 つの更新時刻。追加の置き場所（`sshd_config.d/` など）とほかの設定ファイルは見ていない。更新時刻は中身が変わったかを示さない（パッケージの更新で置き換わったときも変わり、書き換えることもできる）。`-` は主な設定ファイルを決めていないパッケージ |
+ | `not_root` | `run.is_root` が false のとき | root なしで実行したため、見えた範囲だけを表示している。`sudo` での実行を勧める |
+ | `from_repo_unavailable` | `from_repo_available` が false のとき | 入れた元のリポジトリを取得できなかった（理由の要約を含める） |
+ | `running_kernel_not_found` | 動いているカーネルが、入っている kernel の版のどれとも一致しないとき、または取れなかったとき | 動いているカーネルが rpm の記録の中に見つからなかった |
+@@ -436,3 +454,22 @@ htop             3.3.0-5.el10        aarch64  epel      <- 今動いている
+ - `checks.running_processes.status` が `unavailable` のときは、どの版にも印を付けず、理由を `[注意]` の `running_unavailable` に出す
+ - 読めなかったプロセスがあるときは、`[注意]` の `running_partial` に数を出す
+ - 列の揃え方と装飾の決まりは 3.2 と同じ
++
++### 3.6 主な設定ファイルの最終更新（2026-12-13 に足した）
++
++重点リストの表の「入れた元」の後に、「設定ファイル」と「設定の最終更新」の 2 列を足す。今動いているかの印は、その後に付ける（例の値は架空のもの）。
++
++```
++[重点リスト]
++パッケージ       状態          バージョン          アーキ   入れた元  設定ファイル              設定の最終更新
++kernel           入っている    6.12.0-55.el10      aarch64  baseos    -                                               <- 動いている
++openssh-server   入っている    9.9p1-7.el10        aarch64  baseos    /etc/ssh/sshd_config      2026-11-20 10:00 UTC  <- 今動いている（systemd のサービス）
++sudo             入っている    1.9.15-8.p5.el10    aarch64  baseos    /etc/sudoers              2026-11-01 08:12 UTC
++polkit           入っていない  -                                      -
++```
++
++- `config` が null のときは、設定ファイルの列に `-` を出し、最終更新の列は空ける
++- `ok` は「YYYY-MM-DD HH:MM UTC」、`not_found` は「ファイルが無い」、`unavailable` は「確認できませんでした」と出す
++- 版が複数あるときは、1 行目にだけ出す（2 行目からは空ける）
++- どのパッケージにも `config` のキーが無いレポート（この版より前のもの）では、2 列を出さない
++- 見ていないものと時刻の意味は、`[注意]` の `config_mtime_scope` に出す
+diff --git a/docs/spec-1.1.md b/docs/spec-1.1.md
+index 39e55e9..1589f53 100644
+--- a/docs/spec-1.1.md
++++ b/docs/spec-1.1.md
+@@ -34,7 +34,9 @@ Tojimari はセキュリティを担保しない。表示はあくまで確認
+ | systemd | 土台。権限の強い処理を担う |
+ | polkit | 権限昇格につながる |
+ 
+-- 表示する内容: 2.1 と同じ
++- 表示する内容: 2.1 と同じ。あわせて、パッケージごとの主な設定ファイルとその最終更新日時（2026-12-13、本人の依頼。詳しくは [task-focus-config-mtime.md](task-focus-config-mtime.md)）
++  - 主な設定ファイルは Tojimari が固定で持つ。決めにくいもの（kernel、openssh、glibc、polkit）は持たない
++  - ファイルの中身は読まず、更新時刻だけを見る。追加の置き場所（`sshd_config.d/` など）は見ないことを、表示の注意に出す
+ - リストは Tojimari が固定で持つ。利用者による足し引きは、要望が出てから考える
+ 
+ ### 2.3 古さ
+diff --git a/docs/task-focus-config-mtime.md b/docs/task-focus-config-mtime.md
+new file mode 100644
+index 0000000..9bb5ae5
+--- /dev/null
++++ b/docs/task-focus-config-mtime.md
+@@ -0,0 +1,58 @@
++# 重点リストに主な設定ファイルの最終更新日時を出す
++
++- 作成日: 2026-12-13
++- 依頼: 本人（手動の検証の会話での依頼。issue は無い）
++- 状態: 決めたことと実装。AlmaLinux の実機での確かめは本人に頼む（5）
++
++## 1. 依頼
++
++重点リストの表に、各パッケージの主な設定ファイル（たとえば openssh-server なら `/etc/ssh/sshd_config`）の最終更新日時を出す。
++設定をいじったまま忘れていないかを見るため。
++
++## 2. 範囲の確かめ
++
++- 読み取りだけで、VM の設定を変えない。第1段階（現状チェック）の中で、第2段階のあるべき状態との比較ではない。マニフェストの範囲に入る
++- ファイルの中身は読まない。`stat` で更新時刻を見るだけ（`/etc/sudoers` なども中身は開かない）
++- 新しい依存は要らない（標準ライブラリの `os.stat`）
++
++## 3. 決めたこと
++
++### 3.1 主な設定ファイル
++
++Tojimari が重点リストと一緒に固定で持つ。パッケージ 1 つに 1 つのファイルとする。
++
++| パッケージ | 主な設定ファイル | 理由 |
++|---|---|---|
++| kernel | なし | カーネル自体が持つ設定ファイルは無い（起動の引数は grub の側） |
++| openssh-server | `/etc/ssh/sshd_config` | 依頼の例。外から届く入口の設定 |
++| openssh | なし | クライアントの設定 `/etc/ssh/ssh_config` は openssh-clients のもので、openssh のものではないため（実機で確かめる。5） |
++| openssl-libs | `/etc/pki/tls/openssl.cnf` | 暗号ライブラリの全体の設定 |
++| glibc | なし | 主な 1 つに絞れない（`/etc/nsswitch.conf` は authselect が書き換え、`/etc/ld.so.conf` はほぼ include だけ） |
++| sudo | `/etc/sudoers` | 権限昇格の設定 |
++| systemd | `/etc/systemd/system.conf` | systemd 本体の設定 |
++| polkit | なし | 設定は `/etc/polkit-1/rules.d/` の中の規則で、主な 1 つのファイルが無い |
++
++- パッケージが入っていなくても、ファイルがあれば出す（入っているかとは別に見る）
++- シンボリックリンクはたどった先の更新時刻を出す
++
++### 3.2 見ないもの（注意に出す）
++
++- `sshd_config.d/`、`sudoers.d/` などの追加の置き場所と、ほかの設定ファイルは見ない。そこを変えても、この時刻は変わらない
++- 更新時刻は中身が変わったかを示さない。パッケージの更新で置き換わったときも変わり、時刻は書き換えることもできる
++- 主な設定ファイルを決めていないパッケージは `-` と出す
++
++### 3.3 時刻
++
++- JSON も表も UTC で出す（ほかの時刻と同じ）。秒の端数は切り捨てる
++
++## 4. 理由
++
++- 依頼は「主な設定ファイル」なので、パッケージごとに 1 つに絞った。rpm が設定ファイルとして記録しているもの（`%config`）を全部出すと、systemd や glibc では数十になり、表が読めなくなる
++- 追加の置き場所（`*.d/`）は、今の AlmaLinux では設定を変えるときの主な場所になりうる。今回は依頼のとおり主なファイルだけを見て、見ていないことを注意で必ず出す。追加の置き場所まで見るかは、要望が出てから考える
++- 主な設定ファイルを決めにくいパッケージに無理に当てはめると、「見ているのに変わっていない」と誤って読まれるので、決めずに `-` とした
++- ファイルの中身を読まないのは、`/etc/sudoers` などに利用者の情報が入りうるため。時刻だけで依頼の目的に足りる
++
++## 5. 本人に頼む確かめ（AlmaLinux の実機）
++
++- 3.1 のファイルが、そのパッケージのものか: `rpm -qf /etc/ssh/sshd_config /etc/pki/tls/openssl.cnf /etc/sudoers /etc/systemd/system.conf /etc/ssh/ssh_config`
++- `sudo python3 -B -m tojimari check` で、表の「設定ファイル」「設定の最終更新」の列が出ること。`sudo` なしでも時刻が出ること（ファイルを読めないときは「確認できませんでした」）
+diff --git a/tests/recorded.py b/tests/recorded.py
+index b990cbd..f01401c 100644
+--- a/tests/recorded.py
++++ b/tests/recorded.py
+@@ -239,6 +239,15 @@ SECURITY_DEFAULT = {
+ }
+ 
+ 
++# 主な設定ファイルの更新時刻（架空）。無いパスは FileNotFoundError にする
++CONFIG_MTIMES = {
++    "/etc/ssh/sshd_config": datetime(2026, 11, 20, 10, 0, 59, tzinfo=timezone.utc),
++    "/etc/pki/tls/openssl.cnf": datetime(2026, 10, 1, 0, 0, 0, tzinfo=timezone.utc),
++    "/etc/sudoers": datetime(2026, 11, 1, 8, 12, 0, tzinfo=timezone.utc),
++    "/etc/systemd/system.conf": datetime(2026, 10, 1, 0, 0, 0, tzinfo=timezone.utc),
++}
++
++
+ class FakeSystem:
+     """返す値か投げる例外を受け取る。値が例外なら投げる。"""
+ 
+@@ -255,7 +264,10 @@ class FakeSystem:
+         last_upgrade=LAST_UPGRADE_TS,
+         processes=None,
+         rpm_files=RPM_FILES,
++        config_mtimes=None,
+     ):
++        self._config_mtimes = CONFIG_MTIMES if config_mtimes is None else config_mtimes
++        self.mtime_paths = []
+         self._rpm = rpm
+         self._dnf = dnf
+         self._kernel = kernel
+@@ -306,6 +318,12 @@ class FakeSystem:
+         self.rpm_files_called = True
+         return self._give(self._rpm_files)
+ 
++    def file_mtime(self, path):
++        self.mtime_paths.append(path)
++        if path not in self._config_mtimes:
++            raise FileNotFoundError(path)
++        return self._give(self._config_mtimes[path])
++
+     def running_kernel(self):
+         return self._kernel
+ 
+diff --git a/tests/test_check.py b/tests/test_check.py
+index a23bb03..6edc64c 100644
+--- a/tests/test_check.py
++++ b/tests/test_check.py
+@@ -175,7 +175,7 @@ class NoticeTest(unittest.TestCase):
+         r = check.collect(FakeSystem())
+         self.assertEqual(
+             notice_ids(r),
+-            ["not_a_guarantee", "scope", "running_is_snapshot",
++            ["not_a_guarantee", "scope", "running_is_snapshot", "config_mtime_scope",
+              "security_updates_cache"],
+         )
+ 
+@@ -185,8 +185,8 @@ class NoticeTest(unittest.TestCase):
+         )
+         self.assertEqual(
+             notice_ids(r),
+-            ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+-             "from_repo_unavailable", "running_kernel_not_found",
++            ["not_a_guarantee", "scope", "running_is_snapshot", "config_mtime_scope",
++             "not_root", "from_repo_unavailable", "running_kernel_not_found",
+              "security_updates_cache", "reboot_unknown"],
+         )
+ 
+@@ -224,7 +224,7 @@ class ReportShapeTest(unittest.TestCase):
+         base = ["name", "epoch", "version", "release", "arch", "evr", "from_repo"]
+         marks = ["running", "systemd_service"]
+         for p in r["checks"]["focus_packages"]["packages"]:
+-            self.assertEqual(list(p), ["name", "reason", "status", "installed"])
++            self.assertEqual(list(p), ["name", "reason", "status", "installed", "config"])
+             for v in p["installed"]:
+                 if p["name"] == "kernel":
+                     self.assertEqual(list(v), base + ["is_running_kernel"] + marks)
+@@ -325,7 +325,7 @@ class UserInstalledTest(unittest.TestCase):
+         self.assertEqual(ui(r), {"status": "ok", "method": "history", "packages": []})
+         self.assertEqual(
+             notice_ids(r),
+-            ["not_a_guarantee", "scope", "running_is_snapshot",
++            ["not_a_guarantee", "scope", "running_is_snapshot", "config_mtime_scope",
+              "security_updates_cache"],
+         )
+ 
+@@ -385,9 +385,9 @@ class UserInstalledTest(unittest.TestCase):
+         )
+         self.assertEqual(
+             notice_ids(r),
+-            ["not_a_guarantee", "scope", "running_is_snapshot", "not_root",
+-             "from_repo_unavailable", "running_kernel_not_found", "history_fallback",
+-             "security_updates_cache", "reboot_unknown"],
++            ["not_a_guarantee", "scope", "running_is_snapshot", "config_mtime_scope",
++             "not_root", "from_repo_unavailable", "running_kernel_not_found",
++             "history_fallback", "security_updates_cache", "reboot_unknown"],
+         )
+         r = check.collect(
+             FakeSystem(root=False, dnf=CommandError("not_found"), kernel=None,
+@@ -755,5 +755,69 @@ class RunningTest(unittest.TestCase):
+         self.assertIn("再起動していないプロセスは、新しい版の印として出ます。", msg)
+ 
+ 
++class ConfigMtimeTest(unittest.TestCase):
++    def test_values(self):
++        r = check.collect(FakeSystem())
++        self.assertEqual(
++            pkg(r, "openssh-server")["config"],
++            {"path": "/etc/ssh/sshd_config", "status": "ok",
++             "modified_at": "2026-11-20T10:00:59Z"},
++        )
++        self.assertEqual(pkg(r, "sudo")["config"]["path"], "/etc/sudoers")
++        self.assertEqual(pkg(r, "openssl-libs")["config"]["path"], "/etc/pki/tls/openssl.cnf")
++        self.assertEqual(pkg(r, "systemd")["config"]["path"], "/etc/systemd/system.conf")
++        for name in ("kernel", "openssh", "glibc", "polkit"):
++            with self.subTest(name=name):
++                self.assertIsNone(pkg(r, name)["config"])
++
++    def test_only_fixed_paths_are_looked_at(self):
++        s = FakeSystem()
++        check.collect(s)
++        self.assertEqual(sorted(s.mtime_paths), sorted(check.FOCUS_CONFIG_FILES.values()))
++
++    def test_not_found_and_unavailable(self):
++        mtimes = dict(recorded.CONFIG_MTIMES)
++        del mtimes["/etc/ssh/sshd_config"]
++        mtimes["/etc/sudoers"] = PermissionError("x")
++        mtimes["/etc/systemd/system.conf"] = OSError("x")
++        r = check.collect(FakeSystem(config_mtimes=mtimes))
++        self.assertEqual(
++            pkg(r, "openssh-server")["config"],
++            {"path": "/etc/ssh/sshd_config", "status": "not_found", "modified_at": None},
++        )
++        self.assertEqual(pkg(r, "sudo")["config"]["status"], "unavailable")
++        self.assertIsNone(pkg(r, "sudo")["config"]["modified_at"])
++        self.assertEqual(pkg(r, "systemd")["config"]["status"], "unavailable")
++        self.assertEqual(pkg(r, "openssl-libs")["config"]["status"], "ok")
++
++    def test_not_installed_still_checked(self):
++        r = check.collect(FakeSystem(rpm=recorded.RPM_PARTIAL))
++        server = pkg(r, "openssh-server")
++        self.assertEqual(server["status"], "not_installed")
++        self.assertEqual(server["config"]["status"], "ok")
++
++    def test_converted_to_utc(self):
++        from datetime import timedelta
++        jst = timezone(timedelta(hours=9))
++        mtimes = dict(recorded.CONFIG_MTIMES)
++        mtimes["/etc/sudoers"] = datetime(2026, 11, 1, 17, 12, 0, tzinfo=jst)
++        r = check.collect(FakeSystem(config_mtimes=mtimes))
++        self.assertEqual(pkg(r, "sudo")["config"]["modified_at"], "2026-11-01T08:12:00Z")
++
++    def test_notice_always(self):
++        mtimes = {}
++        r = check.collect(FakeSystem(config_mtimes=mtimes))
++        self.assertIn("config_mtime_scope", notice_ids(r))
++        msg = [n for n in r["notices"] if n["id"] == "config_mtime_scope"][0]["message"]
++        self.assertIn("sshd_config.d/", msg)
++        self.assertIn("中身が変わったかを示すものではありません", msg)
++
++    def test_without_configs_no_key(self):
++        """configs を渡さなければ、これまでの形（config のキーが無い）のまま。"""
++        focus = check.build_focus_packages([], {}, None)
++        for p in focus["packages"]:
++            self.assertNotIn("config", p)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_runner.py b/tests/test_runner.py
+index 9792b38..66383c8 100644
+--- a/tests/test_runner.py
++++ b/tests/test_runner.py
+@@ -89,6 +89,24 @@ class SystemTest(unittest.TestCase):
+         self.assertIsNotNone(s.now().tzinfo)
+         self.assertIsInstance(s.running_kernel(), (str, type(None)))
+ 
++    def test_file_mtime(self):
++        """更新時刻を UTC で返し、秒の端数は切り捨てる。中身は読まない。"""
++        with tempfile.TemporaryDirectory() as d:
++            path = os.path.join(d, "conf")
++            with open(path, "w") as f:
++                f.write("x")
++            ts = recorded.utc_ts(2026, 11, 20, 10, 0, 59)
++            os.utime(path, ns=(ts * 10**9, ts * 10**9 + 900_000_000))
++            with mock.patch("builtins.open") as opened:
++                got = System().file_mtime(path)
++            opened.assert_not_called()
++            self.assertEqual(got.isoformat(), "2026-11-20T10:00:59+00:00")
++            link = os.path.join(d, "link")
++            os.symlink(path, link)
++            self.assertEqual(System().file_mtime(link), got)
++            with self.assertRaises(FileNotFoundError):
++                System().file_mtime(os.path.join(d, "missing"))
++
+     def test_timeout_constants(self):
+         self.assertEqual(runner.RPM_TIMEOUT, 30)
+         self.assertEqual(runner.DNF_TIMEOUT, 60)
+diff --git a/tests/test_table.py b/tests/test_table.py
+index 5612f0c..03ade2b 100644
+--- a/tests/test_table.py
++++ b/tests/test_table.py
+@@ -103,8 +103,13 @@ class RenderTest(unittest.TestCase):
+ 
+     def test_from_repo_null_dash(self):
+         t = table.render_table(report(dnf=CommandError("not_found")))
+-        line = [l for l in t.split("\n") if l.startswith("sudo")][0]
+-        self.assertTrue(line.endswith("aarch64  -"))
++        lines = t.split("\n")
++        header = lines[lines.index("[重点リスト]") + 1]
++        line = [l for l in lines if l.startswith("sudo")][0]
++        self.assertIn("aarch64  -", line)
++        self.assertEqual(
++            col_of(line, "aarch64  -") + len("aarch64  "), col_of(header, "入れた元")
++        )
+ 
+     def test_notes_section(self):
+         idx = self.lines.index("[注意]")
+@@ -112,7 +117,7 @@ class RenderTest(unittest.TestCase):
+         self.assertEqual(
+             notes,
+             ["- " + notices.SCOPE, "- " + notices.RUNNING_IS_SNAPSHOT,
+-             "- " + notices.SECURITY_UPDATES_CACHE],
++             "- " + notices.CONFIG_MTIME_SCOPE, "- " + notices.SECURITY_UPDATES_CACHE],
+         )
+ 
+     def test_notes_all(self):
+@@ -562,10 +567,12 @@ class RunningMarkTest(unittest.TestCase):
+ 
+     def test_service_mark(self):
+         self.assertTrue(line_of(self.text, "openssh-server").endswith(
+-            "baseos  <- 今動いている（systemd のサービス）"))
++            "2026-11-20 10:00 UTC  <- 今動いている（systemd のサービス）"))
+ 
+     def test_running_only_mark_in_focus(self):
+-        self.assertTrue(line_of(self.text, "sudo").endswith("appstream  <- 今動いている"))
++        line = line_of(self.text, "sudo")
++        self.assertIn("appstream", line)
++        self.assertTrue(line.endswith("2026-11-01 08:12 UTC  <- 今動いている"))
+ 
+     def test_launching_sudo_alone_has_no_mark(self):
+         procs = [
+@@ -635,5 +642,100 @@ class RunningMarkTest(unittest.TestCase):
+             self.assertNotIn(word, t)
+ 
+ 
++def focus_lines(text):
++    lines = text.split("\n")
++    start = lines.index("[重点リスト]") + 1
++    end = [i for i, l in enumerate(lines) if l.startswith("動いているカーネル:")][0]
++    return lines[start:end]
++
++
++def dash_columns(line):
++    """行の中の、前後が空白か行末の "-" が始まる位置（表示幅）。"""
++    padded = " " + line + " "
++    return [
++        table.display_width(line[:i])
++        for i in range(len(line))
++        if line[i] == "-" and padded[i] == " " and padded[i + 2] == " "
++    ]
++
++
++class ConfigMtimeTableTest(unittest.TestCase):
++    def setUp(self):
++        self.text = table.render_table(report())
++        self.rows = focus_lines(self.text)
++
++    def test_headers(self):
++        header = self.rows[0]
++        self.assertTrue(header.endswith("設定の最終更新"), header)
++        self.assertLess(col_of(header, "入れた元"), col_of(header, "設定ファイル"))
++        self.assertLess(col_of(header, "設定ファイル"), col_of(header, "設定の最終更新"))
++
++    def test_values_and_alignment(self):
++        header = self.rows[0]
++        path_pos = col_of(header, "設定ファイル")
++        time_pos = col_of(header, "設定の最終更新")
++        expected = {
++            "openssh-server": ("/etc/ssh/sshd_config", "2026-11-20 10:00 UTC"),
++            "openssl-libs": ("/etc/pki/tls/openssl.cnf", "2026-10-01 00:00 UTC"),
++            "sudo": ("/etc/sudoers", "2026-11-01 08:12 UTC"),
++            "systemd": ("/etc/systemd/system.conf", "2026-10-01 00:00 UTC"),
++        }
++        for name, (path, when) in expected.items():
++            with self.subTest(name=name):
++                line = line_of(self.text, name + " ")
++                self.assertEqual(col_of(line, path), path_pos)
++                self.assertEqual(col_of(line, when), time_pos)
++        for name in ("kernel ", "openssh ", "glibc ", "polkit "):
++            with self.subTest(name=name):
++                line = line_of(self.text, name)
++                self.assertNotIn("UTC", line)
++                self.assertEqual(dash_columns(line).count(path_pos), 1, line)
++
++    def test_status_labels(self):
++        mtimes = dict(recorded.CONFIG_MTIMES)
++        del mtimes["/etc/ssh/sshd_config"]
++        mtimes["/etc/sudoers"] = PermissionError("x")
++        t = table.render_table(report(config_mtimes=mtimes))
++        self.assertTrue(line_of(t, "openssh-server").split("  <- ")[0].endswith(
++            "/etc/ssh/sshd_config      ファイルが無い"))
++        self.assertIn("/etc/sudoers              確認できませんでした", line_of(t, "sudo"))
++
++    def test_only_first_row_of_multiple_versions(self):
++        rpm = "sudo\t\t1.9.15\t8.p5.el10\ti686\nsudo\t\t1.9.15\t8.p5.el10\tx86_64\n"
++        t = table.render_table(report(rpm=rpm))
++        rows = focus_lines(t)
++        first = rows.index(line_of(t, "sudo"))
++        self.assertIn("/etc/sudoers", rows[first])
++        self.assertIn("2026-11-01 08:12 UTC", rows[first])
++        self.assertIn("x86_64", rows[first + 1])
++        self.assertNotIn("/etc/sudoers", rows[first + 1])
++        self.assertNotIn("UTC", rows[first + 1])
++
++    def test_old_json_without_config(self):
++        r = report()
++        for p in r["checks"]["focus_packages"]["packages"]:
++            del p["config"]
++        t = table.render_table(r)
++        rows = focus_lines(t)
++        self.assertTrue(rows[0].endswith("入れた元"))
++        self.assertNotIn("設定", "\n".join(rows))
++
++    def test_matches_json(self):
++        r = report()
++        for p in r["checks"]["focus_packages"]["packages"]:
++            if p["config"] is not None:
++                self.assertIn(p["config"]["path"], self.text)
++
++    def test_notice_shown(self):
++        self.assertIn("- " + notices.CONFIG_MTIME_SCOPE, self.text)
++
++    def test_control_chars_replaced(self):
++        r = report()
++        r["checks"]["focus_packages"]["packages"][1]["config"]["path"] = "/etc/a\x1bb"
++        t = table.render_table(r)
++        self.assertIn("/etc/a\\x1bb", t)
++        self.assertNotIn("\x1b", t)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..39aa3a0 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -16,7 +16,15 @@ FOCUS_PACKAGES = [
+     ("polkit", "権限昇格につながる"),
+ ]
+ 
+-_NO_MATCH_REASON = "dnf の出力に該当する版が無かった"
++# 重点リストの主な設定ファイル。決めていないパッケージは持たない（docs/task-focus-config-mtime.md）
++FOCUS_CONFIG_FILES = {
++    "openssh-server": "/etc/ssh/sshd_config",
++    "openssl-libs": "/etc/pki/tls/openssl.cnf",
++    "sudo": "/etc/sudoers",
++    "systemd": "/etc/systemd/system.conf",
++}
++
++_NO_MATCH_REASON ="dnf の出力に該当する版が無かった"
+ _NO_ROWS_REASON = "dnf の出力に読み取れる行が無かった"
+ _NO_RPM_MATCH_REASON = "dnf の出力が rpm の記録と突き合わなかった"
+ 
+@@ -50,8 +58,30 @@ def _iso_utc(dt) -> str:
+     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
+-def build_focus_packages(installed, from_repo_map, running_kernel) -> dict:
+-    """from_repo_map が None のときは、dnf から取れなかったものとして扱う。"""
++def config_entry(system, path: str | None) -> dict | None:
++    """主な設定ファイル 1 つの更新時刻。path が None なら None。"""
++    if path is None:
++        return None
++    try:
++        mtime = system.file_mtime(path)
++    except FileNotFoundError:
++        return {"path": path, "status": "not_found", "modified_at": None}
++    except OSError:
++        return {"path": path, "status": "unavailable", "modified_at": None}
++    return {"path": path, "status": "ok", "modified_at": _iso_utc(mtime)}
++
++
++def collect_configs(system) -> dict:
++    """重点リストの名前 → config_entry の結果。"""
++    return {
++        name: config_entry(system, FOCUS_CONFIG_FILES.get(name))
++        for name, _ in FOCUS_PACKAGES
++    }
++
++
++def build_focus_packages(installed, from_repo_map, running_kernel, configs=None) -> dict:
++    """from_repo_map が None のときは、dnf から取れなかったものとして扱う。
++    configs（名前 → config の値）を渡したときだけ、各項目に config を付ける。"""
+     matched_any = False
+     entries = []
+     for name, reason in FOCUS_PACKAGES:
+@@ -75,14 +105,15 @@ def build_focus_packages(installed, from_repo_map, running_kernel) -> dict:
+                     and f"{pkg.version}-{pkg.release}.{pkg.arch}" == running_kernel
+                 )
+             items.append(item)
+-        entries.append(
+-            {
+-                "name": name,
+-                "reason": reason,
+-                "status": "installed" if items else "not_installed",
+-                "installed": items,
+-            }
+-        )
++        entry = {
++            "name": name,
++            "reason": reason,
++            "status": "installed" if items else "not_installed",
++            "installed": items,
++        }
++        if configs is not None:
++            entry["config"] = configs.get(name)
++        entries.append(entry)
+     any_installed = any(e["installed"] for e in entries)
+     if from_repo_map is None:
+         available = False
+@@ -192,7 +223,9 @@ def collect(system) -> dict:
+     is_root = system.is_root()
+     now = system.now()
+ 
+-    focus = build_focus_packages(installed, from_repo_map, running_kernel)
++    focus = build_focus_packages(
++        installed, from_repo_map, running_kernel, collect_configs(system)
++    )
+     if problem is None and not focus["from_repo_available"]:
+         problem = _NO_MATCH_REASON
+ 
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..b1e8a59 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -15,6 +15,14 @@ RUNNING_IS_SNAPSHOT = (
+     "印は実行ファイルのパスで付けるため、"
+     "更新した後に再起動していないプロセスは、新しい版の印として出ます。"
+ )
++CONFIG_MTIME_SCOPE = (
++    "設定の最終更新は、パッケージごとに Tojimari が決めた主な設定ファイル 1 つの更新時刻です。"
++    "追加の置き場所（sshd_config.d/ など）とほかの設定ファイルは見ていないため、"
++    "そこを変えてもこの時刻は変わりません。"
++    "更新時刻は中身が変わったかを示すものではありません"
++    "（パッケージの更新で置き換わったときにも変わり、時刻を書き換えることもできます）。"
++    "設定ファイルが「-」のパッケージは、主な設定ファイルを決めていません。"
++)
+ NOT_ROOT = (
+     "root なしで実行したため、見えた範囲だけを表示しています。"
+     "sudo を付けて実行することを勧めます。"
+@@ -98,6 +106,7 @@ def build_notices(
+         {"id": "not_a_guarantee", "message": NOT_A_GUARANTEE},
+         {"id": "scope", "message": SCOPE},
+         {"id": "running_is_snapshot", "message": RUNNING_IS_SNAPSHOT},
++        {"id": "config_mtime_scope", "message": CONFIG_MTIME_SCOPE},
+     ]
+     if not is_root:
+         notices.append({"id": "not_root", "message": NOT_ROOT})
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..4f7812a 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -223,6 +223,11 @@ class System:
+     def history_last_upgrade(self):
+         return read_history_db(history.DB_PATH, history.query_last_upgrade)
+ 
++    def file_mtime(self, path: str) -> datetime:
++        """path の最終更新時刻（UTC）。中身は読まない。取れなければ OSError をそのまま投げる。"""
++        st = os.stat(path)
++        return datetime.fromtimestamp(st.st_mtime_ns // 1_000_000_000, timezone.utc)
++
+     def running_kernel(self):
+         try:
+             return os.uname().release
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..5b2e0d3 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -7,6 +7,7 @@ from tojimari import display
+ 
+ STATUS_LABEL = {"installed": "入っている", "not_installed": "入っていない"}
+ HEADERS = ["パッケージ", "状態", "バージョン", "アーキ", "入れた元"]
++CONFIG_HEADERS = ["設定ファイル", "設定の最終更新"]
+ USER_INSTALLED_HEADERS = ["パッケージ", "バージョン", "アーキ", "入れた元"]
+ RUNNING_MARK = "<- 動いている"
+ PROCESS_MARK = "<- 今動いている"
+@@ -38,14 +39,31 @@ def _mark_text(version: dict, kernel: bool = False) -> str:
+     return "  ".join(marks)
+ 
+ 
+-def _focus_rows(focus: dict) -> list[tuple[list[str], str]]:
+-    """(5 列の文字列, 行の終わりに付ける印の文字列) の並び。"""
++def _config_cells(config) -> list[str]:
++    """主な設定ファイルの 2 列（設定ファイル、設定の最終更新）。"""
++    if config is None:
++        return ["-", ""]
++    status = config.get("status")
++    if status == "ok" and config.get("modified_at") is not None:
++        when = _format_time(config["modified_at"])
++    elif status == "not_found":
++        when = CONFIG_NOT_FOUND
++    else:
++        when = UNCONFIRMED
++    return [_dash(config.get("path")), when]
++
++
++def _focus_rows(focus: dict, with_config: bool) -> list[tuple[list[str], str]]:
++    """(列の文字列, 行の終わりに付ける印の文字列) の並び。
++    with_config のときは、主な設定ファイルの 2 列を 1 行目に足す。"""
+     rows = []
+     for pkg in focus.get("packages", []):
+         label = STATUS_LABEL.get(pkg["status"], pkg["status"])
+         versions = pkg.get("installed", [])
++        config = _config_cells(pkg.get("config")) if with_config else []
++        blank = ["", ""] if with_config else []
+         if not versions:
+-            rows.append(([pkg["name"], label, "-", "", ""], ""))
++            rows.append(([pkg["name"], label, "-", "", "", *config], ""))
+             continue
+         for i, v in enumerate(versions):
+             rows.append(
+@@ -56,6 +74,7 @@ def _focus_rows(focus: dict) -> list[tuple[list[str], str]]:
+                         v["evr"],
+                         v["arch"],
+                         v["from_repo"] if v.get("from_repo") is not None else "-",
++                        *(config if i == 0 else blank),
+                     ],
+                     _mark_text(v, kernel=True),
+                 )
+@@ -119,6 +138,7 @@ SEVERITY_LABEL = {
+     "unspecified": "重要度なし",
+ }
+ UNCONFIRMED = "確認できませんでした"
++CONFIG_NOT_FOUND = "ファイルが無い"
+ REBOOT_LABEL = {"pending": "再起動待ち", "not_pending": "再起動待ちではない"}
+ 
+ 
+@@ -194,8 +214,10 @@ def render_table(report: dict) -> str:
+     if focus is not None:
+         lines.append("")
+         lines.append("[重点リスト]")
+-        rows = _focus_rows(focus)
+-        formatted = _format_rows(HEADERS, [cells for cells, _ in rows])
++        with_config = any("config" in p for p in focus.get("packages", []))
++        rows = _focus_rows(focus, with_config)
++        headers = HEADERS + CONFIG_HEADERS if with_config else HEADERS
++        formatted = _format_rows(headers, [cells for cells, _ in rows])
+         lines.append(formatted[0])
+         for line, (_, mark) in zip(formatted[1:], rows):
+             if mark:

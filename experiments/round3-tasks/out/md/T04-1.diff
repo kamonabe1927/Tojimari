@@ -1,0 +1,772 @@
+diff --git a/docs/output-1.1.md b/docs/output-1.1.md
+index e771fe9..55f2733 100644
+--- a/docs/output-1.1.md
++++ b/docs/output-1.1.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-21（issue #5 で PM が決めた）
+ - 状態: 1.1 の出力の決定事項
+-- 更新: 2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
++- 更新: 2026-12-13 後から入れたものの各版に、パッケージの短い説明（`summary`）と、取れなかったときの注意（`summary_unavailable`）、表の「説明」の列を足した（本人の依頼、2.4・2.6・3.3）。2026-11-29 `--json` の出力で、DEL と C1 の制御文字をエスケープした形で出す決まりを足した（issue #29、2.9）。要件は [task-issue-29.md](task-issue-29.md)。2026-11-27 Tojimari を起動した `sudo` までの親の列を今動いているかの印のもとから外した（issue #26、2.8）。要件は [task-issue-26.md](task-issue-26.md)。2026-11-22 表と標準エラー出力で、外部コマンド由来の制御文字を見える形に置き換える決まりを足した（issue #16、1.3・3.2）。要件は [task-issue-16.md](task-issue-16.md)。2026-11-22 今動いているかの印（版の要素の `running`・`systemd_service`、`checks.running_processes`）の JSON、注意、表を足した（issue #14、2.3・2.4・2.8・3.5）。要件は [task-issue-14.md](task-issue-14.md)。2026-11-22 古さ（`checks.staleness`）の JSON、注意、表を足した（issue #13、2.4・2.7・3.4）。要件は [task-issue-13.md](task-issue-13.md)。2026-11-21 後から入れたもの（`checks.user_installed`）の JSON と表を足した（issue #12、2.6 と 3.3）。要件は [task-issue-12.md](task-issue-12.md)
+ - 位置付け: [spec-1.1.md](spec-1.1.md) の 6「1.1 で未決のこと」のうち、JSON の項目名と構造、人が読む表の見た目、コマンド名と起動のしかたを決める。1.1 の直後に足す FastAPI の画面も、この JSON を読んで表示する
+ 
+ ## 1. コマンドと起動のしかた
+@@ -135,6 +135,7 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `arch` | 文字列 | アーキテクチャ |
+ | `evr` | 文字列 | 表示用。`version-release`。epoch があれば `epoch:version-release` |
+ | `from_repo` | 文字列 または null | dnf が記録している、入れた元のリポジトリ。取れなければ null |
++| `summary` | 文字列 または null | **後から入れたもの（2.6）の版にだけ付ける**。rpm の記録にあるパッケージの短い説明。取れなければ null |
+ | `is_running_kernel` | 真偽 | **kernel の版にだけ付ける**。`version-release.arch` が `system.running_kernel` と一致すれば true |
+ | `running` | 真偽 または null | 今動いているプロセスの実行ファイルのパスを、この版が持っていれば true（2.8）。`checks.running_processes.status` が `unavailable` なら null |
+ | `systemd_service` | 真偽 または null | そのプロセスのうち、システムのサービスとして動いているものがあれば true（2.8）。true なら `running` も true。`checks.running_processes.status` が `unavailable` なら null |
+@@ -167,6 +168,7 @@ sudo python3 -B -m tojimari check --json   # JSON
+ | `last_update_unavailable` | `checks.staleness.last_update.status` が `unavailable` のとき（2.7） | dnf 履歴から最後に更新した日を確認できなかった。理由の要約を含める |
+ | `running_unavailable` | `checks.running_processes.status` が `unavailable` のとき（2.8） | 動いているプロセスを確認できなかったため、今動いているかの印を付けていない。「どれも動いていない」という意味ではない。理由の要約を含める |
+ | `running_partial` | `checks.running_processes.unreadable` が 1 以上のとき（2.8） | N 個のプロセスは権限が無くて実行ファイルかルートディレクトリを読めなかったため、印のもとにしていない。印の無い版の中にも、動いているものがありうる |
++| `summary_unavailable` | `checks.user_installed.status` が `ok` で、説明の問い合わせ（2.6）ができなかったとき | 後から入れたもののパッケージの説明を取得できなかったため、説明は表示していない。理由の要約を含める |
+ 
+ - `scope`、`running_is_snapshot`、`not_root`、`history_fallback` は spec-1.1.md の「3. 表示の注意」にあたる
+ - `running_is_snapshot` は、#5 で今動いているかの印をまだ出さなかったときから出している（spec-1.1.md の 3 が「出力に必ず含める」としているため）
+@@ -200,7 +202,8 @@ issue #12 で決めた。判定のしかたと、取れないときの扱いの
+       "release": "1.el10",
+       "arch": "aarch64",
+       "evr": "2.47.1-1.el10",
+-      "from_repo": "appstream"
++      "from_repo": "appstream",
++      "summary": "Fast Version Control System"
+     }
+   ]
+ }
+@@ -218,6 +221,21 @@ issue #12 で決めた。判定のしかたと、取れないときの扱いの
+ - `status` が `unavailable` のとき、`packages` が空であることを「後から入れたものは無い」と扱わない。読む側は `status` を先に見る
+ - 今動いているかの印は、2.3 の `running`・`systemd_service` を各版に付ける（issue #14。`is_running_kernel` は付けない）
+ 
++パッケージの短い説明（`summary`。2026-12-13、本人の依頼で足した）:
++
++- 名前だけでは何のソフトか思い出せないことがあるため、各版に rpm の記録にある説明（`%{SUMMARY}`）を付ける。項目を足すだけなので `schema_version` は上げない（2.5）
++- 取り方: `rpm -qa` を `--queryformat` 付きで 1 回呼び、名前、epoch、version、release、arch、説明をタブで区切った行で受け取る。版のキー（名前、epoch、version、release、arch）で各版に結びつける。手元の rpm の記録を読むだけで、通信も書き込みもしない
++  - dnf ではなく rpm から取る理由: 説明は入っているパッケージそのものの記録で、rpm で足りる。dnf の問い合わせ（`from_repo` を取るもの）に混ぜると、自由な文の説明が、後から入れたものの判定に使う行と同じ行に入ることになるため（次の項目）
++  - 出力の 1 行目からの問い合わせ（`rpm_list`）にも混ぜない。説明の形が崩れたときに、出力そのものができなくなる（終了コード 1）のを避けるため
++- 説明はパッケージを作った人が書く自由な文なので、行の形が崩れても、ほかの確認に影響させない
++  - 説明の中のタブはそのまま説明の一部とする（6 つ目の項目から後ろをまとめて説明とする）
++  - 項目が 6 つにならない行、名前・version・release が空の行、epoch が数字でない行は読み飛ばす（説明に改行が入っていた場合の続きの行など）。終了コード 1 にはしない
++  - 同じ版のキーの行が 2 つ以上あるときは、その版の説明を null にする。説明に改行と偽の行を入れて、ほかのパッケージの説明に見せかけることを防ぐため（本物の行と重なるので、どちらも使わない）
++  - 説明が空なら null
++- 取れないとき: rpm の問い合わせが失敗したとき、または読み取れる行が 1 つも無かったときは、すべての版の `summary` を null にし、`notices` に `summary_unavailable` を入れる（理由の要約を含める）。後から入れたものの一覧（`status`）には影響させない。特定の版だけ見つからないときは、その版を null にするだけで注意は出さない
++- `status` が `unavailable` のときは、説明の問い合わせをしない
++- 重点リスト（2.2）の版には付けない（依頼の外。重点リストには選んだ理由の `reason` がある）
++
+ ### 2.7 `checks.staleness`（古さ）
+ 
+ issue #13 で決めた。取り方と、取れないときの扱いの要件は [task-issue-13.md](task-issue-13.md) の 3 にある。
+@@ -370,12 +388,13 @@ polkit           入っていない  -
+ 
+ ```
+ [後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件
+-パッケージ       バージョン          アーキ   入れた元
+-gh               2.65.0-1            aarch64  gh-cli
+-git              2.47.1-1.el10       aarch64  appstream
+-htop             3.3.0-5.el10        aarch64  epel
++パッケージ       バージョン          アーキ   入れた元   説明
++gh               2.65.0-1            aarch64  gh-cli     GitHub's official command line tool
++git              2.47.1-1.el10       aarch64  appstream  Fast Version Control System
++htop             3.3.0-5.el10        aarch64  epel       Interactive process viewer
+ ```
+ 
++- 列の終わりに「説明」（`summary`）を出す（2026-12-13 に足した）。取れなかった値は `-`。同じ名前の版が続くときは、2 行目から、説明が前の行と同じなら空ける（違えば出す）。説明は切り詰めない（表だけで中身を変えないため）
+ - 見出しの後に、使った判定と件数を出す。件数はパッケージ名の数とする
+   - `history` のとき: 「dnf 履歴の 1 番の名前を除いた N 件」
+   - `from_repo_fallback` のとき: 「入れた元が anaconda のものを除いた N 件（代わりの判定）」。理由と精度の注意は `[注意]` の `history_fallback` に出す
+@@ -425,10 +444,10 @@ openssh          入っている    9.9p1-7.el10        aarch64  baseos
+ ...
+ 
+ [後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件
+-パッケージ       バージョン          アーキ   入れた元
+-gh               2.65.0-1            aarch64  gh-cli
+-git              2.47.1-1.el10       aarch64  appstream
+-htop             3.3.0-5.el10        aarch64  epel      <- 今動いている
++パッケージ       バージョン          アーキ   入れた元   説明
++gh               2.65.0-1            aarch64  gh-cli     GitHub's official command line tool
++git              2.47.1-1.el10       aarch64  appstream  Fast Version Control System
++htop             3.3.0-5.el10        aarch64  epel       Interactive process viewer           <- 今動いている
+ ```
+ 
+ - `systemd_service` が true の版は「<- 今動いている（systemd のサービス）」、`running` だけが true の版は「<- 今動いている」を付ける。どちらも false の版には何も付けない（印の無いことの意味は `[注意]` の `running_is_snapshot` に出す）
+diff --git a/docs/requirements.md b/docs/requirements.md
+index 90bcc6a..3ce98e1 100644
+--- a/docs/requirements.md
++++ b/docs/requirements.md
+@@ -2,7 +2,7 @@
+ 
+ - 作成日: 2026-11-17
+ - 状態: 構想段階。要件定義はまだ行っていない。会話で出た内容の整理。
+-- 更新: 2026-11-27 Tojimari を起動した `sudo` に今動いているかの印を付けないことにした（issue #26、[task-issue-26.md](task-issue-26.md)）。2026-11-27 dnf 履歴が WAL 方式のときの読み方を決めた（issue #25、[task-issue-25.md](task-issue-25.md)）。2026-11-22 未決事項の「配布方法」に、root で動かすときのコードの置き場所を一緒に考えることを足した（issue #17）。2026-11-22 今動いているかの印の取り方を決めた（`/proc` と rpm の問い合わせで結びつけ、サービスかは cgroup で見分ける。issue #14、[task-issue-14.md](task-issue-14.md)）。2026-11-22 古さの取り方を決めた（セキュリティ更新は dnf の手元のリポジトリ情報で数え、取り直さない。issue #13、[task-issue-13.md](task-issue-13.md)）。2026-11-21 dnf 履歴の 1 番の取り方を決めた（dnf の履歴のデータベースを読み取り専用で読む。issue #10・#12、[task-issue-12.md](task-issue-12.md)）。2026-11-21 1.1 の JSON の構造、人が読む表、コマンド名と起動のしかたを決めた（[output-1.1.md](output-1.1.md)、issue #5）。2026-11-20 エージェントを動かす仕組み（クラウド定期実行、1時間ごとの巡回）を決め、禁止事項 1〜4 を改めた。マニフェスト（[manifest.md](manifest.md)）と自動開発の体制（[agent-team.md](agent-team.md)）を決めた。実装言語と第3段階の設定反映の仕組みを決めた。自動開発エージェントの禁止事項を決めた（[agent-rules.md](agent-rules.md)）。段階リリースの方針と、第1段階（現状チェック）の分け方、1.1 の仕様を追記。2026-11-19 位置付け（開発環境が対象、セキュリティは担保しない）を追記。機能候補に導入ソフトの棚卸しを追記。外部連携を使わない方針、FastAPI 画面の待ち受け方針を追記。自作する理由を本音（欲しい機能だけが使いやすい形で入っているものが欲しい）に修正
++- 更新: 2026-12-13 後から入れたものの一覧に、パッケージの短い説明（rpm の `%{SUMMARY}`）を出すことにした（本人の依頼、[output-1.1.md](output-1.1.md) の 2.6）。2026-11-27 Tojimari を起動した `sudo` に今動いているかの印を付けないことにした（issue #26、[task-issue-26.md](task-issue-26.md)）。2026-11-27 dnf 履歴が WAL 方式のときの読み方を決めた（issue #25、[task-issue-25.md](task-issue-25.md)）。2026-11-22 未決事項の「配布方法」に、root で動かすときのコードの置き場所を一緒に考えることを足した（issue #17）。2026-11-22 今動いているかの印の取り方を決めた（`/proc` と rpm の問い合わせで結びつけ、サービスかは cgroup で見分ける。issue #14、[task-issue-14.md](task-issue-14.md)）。2026-11-22 古さの取り方を決めた（セキュリティ更新は dnf の手元のリポジトリ情報で数え、取り直さない。issue #13、[task-issue-13.md](task-issue-13.md)）。2026-11-21 dnf 履歴の 1 番の取り方を決めた（dnf の履歴のデータベースを読み取り専用で読む。issue #10・#12、[task-issue-12.md](task-issue-12.md)）。2026-11-21 1.1 の JSON の構造、人が読む表、コマンド名と起動のしかたを決めた（[output-1.1.md](output-1.1.md)、issue #5）。2026-11-20 エージェントを動かす仕組み（クラウド定期実行、1時間ごとの巡回）を決め、禁止事項 1〜4 を改めた。マニフェスト（[manifest.md](manifest.md)）と自動開発の体制（[agent-team.md](agent-team.md)）を決めた。実装言語と第3段階の設定反映の仕組みを決めた。自動開発エージェントの禁止事項を決めた（[agent-rules.md](agent-rules.md)）。段階リリースの方針と、第1段階（現状チェック）の分け方、1.1 の仕様を追記。2026-11-19 位置付け（開発環境が対象、セキュリティは担保しない）を追記。機能候補に導入ソフトの棚卸しを追記。外部連携を使わない方針、FastAPI 画面の待ち受け方針を追記。自作する理由を本音（欲しい機能だけが使いやすい形で入っているものが欲しい）に修正
+ 
+ ## 1. 背景と課題
+ 
+@@ -70,6 +70,10 @@
+     - 気をつけること: テーブルの構造は dnf の内部のもので、約束されたものではない。使う列が無いときや開けないときは、`from_repo` による代わりの判定に切り替えて、その旨を出す。構造は検証用 VM（AlmaLinux 10.2、dnf 4.20）で本人が確かめた（#10）
+     - 採らなかった案: 画面表示を読む（形を推測することになる）、いつも `from_repo` で判定する・rpm の `INSTALLTID` で見分ける（どちらも更新した OS 標準が後から入れたものに混ざる）
+     - WAL 方式の読み方（2026-11-27、issue #25 で本人が決めた）: 検証用 VM のデータベースは WAL 方式で、dnf が動いていなくても `-wal` が残り、最近の記録はその中にあった。`mode=ro&immutable=1` は `-wal` を見ず、`-wal` に中身があると止める作りでは、いつも代わりの判定になっていた。WAL 方式のときは、読み取り専用で `immutable` を付けずに開き（dnf と同じ正規の読み方）、`-wal` の中身も含めて読む。書きかけかどうかは読む前と後の様子の確かめで見分ける。`-shm` が無いときは SQLite が新しく作ってしまうので開かず、代わりの判定にする。既にある `-shm` に SQLite が触れることは受け入れる（新しいファイルは作らず、履歴の中身は書き換えない）。[task-issue-25.md](task-issue-25.md)
++  - パッケージの短い説明（2026-12-13、本人の依頼）: 後から入れたものの各版に、rpm の記録にある説明（`%{SUMMARY}`）を出す
++    - 理由: 名前だけでは何のソフトか思い出せないことがあるため
++    - rpm から別の問い合わせで取り、後から入れたものの判定（dnf の問い合わせ）や rpm の一覧（失敗すると出力そのものができない）には混ぜない。説明はパッケージを作った人が書く自由な文で、形が崩れても判定や出力全体に影響させないため。同じ版の行が重なったら説明を使わない（偽の行で別のパッケージの説明に見せかけるのを防ぐため）
++    - 重点リストには足さない（依頼の外で、選んだ理由がすでに付いているため）
+ - 重点リスト（2026-11-20）: 上の判定とは別枠で常に表示する。Tojimari が小さな固定リストとして持つ
+   - 選ぶ基準: 外から届く入口になる、権限昇格につながる、多くのソフトが使う土台になる、のいずれかに当たるもの
+   - 中身: kernel（動いている版と入っている版の両方）、openssh-server、openssh、openssl-libs（openssl コマンドではなくライブラリ本体）、glibc、sudo、systemd、polkit
+diff --git a/docs/spec-1.1.md b/docs/spec-1.1.md
+index 39e55e9..d1bd616 100644
+--- a/docs/spec-1.1.md
++++ b/docs/spec-1.1.md
+@@ -15,7 +15,8 @@ Tojimari はセキュリティを担保しない。表示はあくまで確認
+ ### 2.1 後から入れたもの
+ 
+ - 判定方法: dnf 履歴の1番（OS インストール時の処理、`@anaconda`）に含まれたパッケージ名を OS 標準とみなし、`dnf repoquery --userinstalled` からそれを除いたものを「後から入れたもの」とする
+-- 表示する内容: パッケージ名、バージョン、入れた元のリポジトリ、今動いているかの印、systemd のサービスかの印
++- 表示する内容: パッケージ名、バージョン、入れた元のリポジトリ、今動いているかの印、systemd のサービスかの印、パッケージの短い説明
++  - 短い説明（2026-12-13、本人の依頼）: 名前だけでは何のソフトか思い出せないことがあるため、rpm の記録にあるパッケージの説明（`%{SUMMARY}`）を出す。重点リスト（2.2）には足さない（依頼の外で、重点リストには選んだ理由が付いているため）。取り方と、取れないときの扱いは [output-1.1.md](output-1.1.md) の 2.6
+ - 履歴が取れない場合: `from_repo` が `anaconda` かで代わりに判定し、精度が落ちることを表示する
+ - 履歴の 1 番の取り方: dnf の履歴のデータベース（`/var/lib/dnf/history.sqlite`）を読み取り専用で開いて読む（2026-11-21、issue #10・#12。詳しくは [task-issue-12.md](task-issue-12.md)）
+   - WAL 方式のデータベースは、読み取り専用で `immutable` を付けずに開き、`-wal` の中の記録も含めて読む。`-shm` が無いときは開かずに代わりの判定にする。書きかけかどうかは読む前と後の様子の確かめで見分ける（2026-11-27、issue #25。詳しくは [task-issue-25.md](task-issue-25.md)）
+diff --git a/tests/recorded.py b/tests/recorded.py
+index b990cbd..6cf15e7 100644
+--- a/tests/recorded.py
++++ b/tests/recorded.py
+@@ -157,6 +157,30 @@ DNF_USERINSTALLED = (
+     "openssl\t1\t3.5.1\t3.el10\taarch64\tappstream\n"
+ )
+ 
++# rpm -qa の説明の記録出力（架空）。RPM_ALL_INSTALLED と同じ版に説明を付ける。
++# git は説明が空、gh の説明はタブを含む
++_SUMMARIES = {
++    "kernel": "The Linux kernel",
++    "bash": "The GNU Bourne Again shell",
++    "git": "",
++    "htop": "Interactive process viewer",
++    "gh": "GitHub CLI\ttool",
++    "openssl": "Utilities from the general purpose cryptography library",
++}
++
++
++def _rpm_summaries_text():
++    out = []
++    for line in RPM_ALL_INSTALLED.split("\n"):
++        if not line:
++            continue
++        name = line.split("\t")[0]
++        out.append(line + "\t" + _SUMMARIES.get(name, "Example " + name) + "\n")
++    return "".join(out)
++
++
++RPM_SUMMARIES = _rpm_summaries_text()
++
+ # 履歴の 1 番の名前（架空）
+ HISTORY_FIRST_NAMES = frozenset({"kernel", "kernel-core", "bash", "sudo"})
+ 
+@@ -255,6 +279,7 @@ class FakeSystem:
+         last_upgrade=LAST_UPGRADE_TS,
+         processes=None,
+         rpm_files=RPM_FILES,
++        summaries=RPM_SUMMARIES,
+     ):
+         self._rpm = rpm
+         self._dnf = dnf
+@@ -271,6 +296,8 @@ class FakeSystem:
+         self._processes = make_scan() if processes is None else processes
+         self._rpm_files = rpm_files
+         self.rpm_files_called = False
++        self._summaries = summaries
++        self.summaries_called = False
+ 
+     @staticmethod
+     def _give(value):
+@@ -306,6 +333,10 @@ class FakeSystem:
+         self.rpm_files_called = True
+         return self._give(self._rpm_files)
+ 
++    def rpm_summaries(self):
++        self.summaries_called = True
++        return self._give(self._summaries)
++
+     def running_kernel(self):
+         return self._kernel
+ 
+diff --git a/tests/test_check.py b/tests/test_check.py
+index a23bb03..c60638c 100644
+--- a/tests/test_check.py
++++ b/tests/test_check.py
+@@ -261,7 +261,7 @@ class UserInstalledTest(unittest.TestCase):
+             by["git"],
+             {"name": "git", "epoch": None, "version": "2.47.1", "release": "1.el10",
+              "arch": "aarch64", "evr": "2.47.1-1.el10", "from_repo": "appstream",
+-             "running": False, "systemd_service": False},
++             "summary": None, "running": False, "systemd_service": False},
+         )
+         self.assertEqual(by["openssl"]["epoch"], "1")
+         self.assertEqual(by["openssl"]["evr"], "1:3.5.1-3.el10")
+@@ -375,7 +375,7 @@ class UserInstalledTest(unittest.TestCase):
+             self.assertEqual(
+                 list(v),
+                 ["name", "epoch", "version", "release", "arch", "evr", "from_repo",
+-                 "running", "systemd_service"],
++                 "summary", "running", "systemd_service"],
+             )
+ 
+     def test_notice_order(self):
+@@ -755,5 +755,87 @@ class RunningTest(unittest.TestCase):
+         self.assertIn("再起動していないプロセスは、新しい版の印として出ます。", msg)
+ 
+ 
++class SummaryTest(unittest.TestCase):
++    def summaries(self, report):
++        return {p["name"]: p["summary"] for p in ui(report)["packages"]}
++
++    def test_summaries_attached(self):
++        s = FakeSystem()
++        r = check.collect(s)
++        self.assertTrue(s.summaries_called)
++        self.assertEqual(
++            self.summaries(r),
++            {"gh": "GitHub CLI\ttool", "git": None,
++             "htop": "Interactive process viewer",
++             "openssl": "Utilities from the general purpose cryptography library"},
++        )
++        self.assertNotIn("summary_unavailable", notice_ids(r))
++
++    def test_not_on_focus_packages(self):
++        r = check.collect(FakeSystem())
++        for entry in r["checks"]["focus_packages"]["packages"]:
++            for v in entry["installed"]:
++                self.assertNotIn("summary", v)
++
++    def test_per_version(self):
++        rpm = recorded.RPM_ALL_INSTALLED + "git\t\t2.46.0\t1.el10\taarch64\n"
++        summaries = (
++            "git\t\t2.47.1\t1.el10\taarch64\tnew text\n"
++            "git\t\t2.46.0\t1.el10\taarch64\told text\n"
++        )
++        r = check.collect(FakeSystem(rpm=rpm, summaries=summaries))
++        git = [p for p in ui(r)["packages"] if p["name"] == "git"]
++        self.assertEqual([p["summary"] for p in git], ["old text", "new text"])
++        # 説明の行が無い版は null（注意は出さない）
++        self.assertIsNone(self.summaries(r)["htop"])
++        self.assertNotIn("summary_unavailable", notice_ids(r))
++
++    def test_unavailable(self):
++        cases = [
++            (CommandError("not_found"), "rpm コマンドが見つからない"),
++            (CommandError("timeout", timeout=30), "rpm が 30 秒で終わらなかった"),
++            (CommandError("exit_status", returncode=1), "rpm が終了コード 1 で終わった"),
++            ("", "rpm の出力に読み取れる行が無かった"),
++            ("broken\n", "rpm の出力に読み取れる行が無かった"),
++        ]
++        for value, reason in cases:
++            with self.subTest(value=repr(value)):
++                r = check.collect(FakeSystem(summaries=value))
++                self.assertEqual(ui(r)["status"], "ok")
++                self.assertEqual(
++                    [p["name"] for p in ui(r)["packages"]],
++                    ["gh", "git", "htop", "openssl"],
++                )
++                self.assertTrue(all(v is None for v in self.summaries(r).values()))
++                n = [n for n in r["notices"] if n["id"] == "summary_unavailable"]
++                self.assertEqual(len(n), 1)
++                self.assertIn(reason, n[0]["message"])
++
++    def test_stderr_not_in_report(self):
++        err = CommandError("exit_status", returncode=1, stderr_tail="SECRETLIKE-TEXT")
++        r = check.collect(FakeSystem(summaries=err))
++        self.assertNotIn("SECRETLIKE-TEXT", repr(r))
++
++    def test_not_queried_when_user_installed_unavailable(self):
++        s = FakeSystem(userinstalled=CommandError("not_found"))
++        r = check.collect(s)
++        self.assertFalse(s.summaries_called)
++        self.assertNotIn("summary_unavailable", notice_ids(r))
++
++    def test_forged_line_cannot_override(self):
++        # htop の説明に改行と偽の git の行を入れても、git の説明は使われない
++        summaries = recorded.RPM_SUMMARIES.replace(
++            "Interactive process viewer",
++            "viewer\ngit\t\t2.47.1\t1.el10\taarch64\tFAKE",
++        ).replace("git\t\t2.47.1\t1.el10\taarch64\t\n", "git\t\t2.47.1\t1.el10\taarch64\treal\n")
++        r = check.collect(FakeSystem(summaries=summaries))
++        self.assertIsNone(self.summaries(r)["git"])
++        self.assertEqual(self.summaries(r)["htop"], "viewer")
++        # 後から入れたものの判定は変わらない
++        self.assertEqual(
++            [p["name"] for p in ui(r)["packages"]], ["gh", "git", "htop", "openssl"]
++        )
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_notices.py b/tests/test_notices.py
+index 6d433bc..f95b481 100644
+--- a/tests/test_notices.py
++++ b/tests/test_notices.py
+@@ -41,5 +41,22 @@ class CommandReasonTest(unittest.TestCase):
+         self.assertNotIn("secret-ish", notices.command_reason("dnf", err))
+ 
+ 
++class SummaryNoticeTest(unittest.TestCase):
++    def ids(self, **kw):
++        return [n["id"] for n in notices.build_notices(True, None, True, **kw)]
++
++    def test_absent_by_default(self):
++        self.assertNotIn("summary_unavailable", self.ids())
++
++    def test_last_with_reason(self):
++        result = notices.build_notices(
++            True, None, True, running_unreadable=1, summary_problem="理由の例"
++        )
++        self.assertEqual(
++            [n["id"] for n in result][-2:], ["running_partial", "summary_unavailable"]
++        )
++        self.assertIn("理由の例", result[-1]["message"])
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_packages.py b/tests/test_packages.py
+index 35cb10c..14edee2 100644
+--- a/tests/test_packages.py
++++ b/tests/test_packages.py
+@@ -17,6 +17,18 @@ class ArgvTest(unittest.TestCase):
+             ],
+         )
+ 
++    def test_rpm_summary_argv(self):
++        self.assertEqual(
++            packages.RPM_SUMMARY_ARGV,
++            [
++                "/usr/bin/rpm",
++                "-qa",
++                "--queryformat",
++                "%{NAME}\\t%|EPOCH?{%{EPOCH}}:{}|\\t%{VERSION}\\t%{RELEASE}\\t%{ARCH}"
++                "\\t%{SUMMARY}\\n",
++            ],
++        )
++
+     def test_dnf_argv(self):
+         names = ["kernel", "sudo"]
+         self.assertEqual(
+@@ -313,5 +325,61 @@ class RpmFilesTest(unittest.TestCase):
+         )
+ 
+ 
++class ParseRpmSummariesTest(unittest.TestCase):
++    def test_basic(self):
++        text = (
++            "git\t\t2.47.1\t1.el10\taarch64\tFast Version Control System\n"
++            "openssl\t1\t3.5.1\t3.el10\taarch64\tUtilities\n"
++        )
++        self.assertEqual(
++            packages.parse_rpm_summaries(text),
++            {("git", "0", "2.47.1", "1.el10", "aarch64"): "Fast Version Control System",
++             ("openssl", "1", "3.5.1", "3.el10", "aarch64"): "Utilities"},
++        )
++
++    def test_tab_kept_and_empty_is_none(self):
++        text = "a\t\t1\t1\tx86_64\tone\ttwo\nb\t\t1\t1\tx86_64\t\n"
++        r = packages.parse_rpm_summaries(text)
++        self.assertEqual(r[("a", "0", "1", "1", "x86_64")], "one\ttwo")
++        self.assertIsNone(r[("b", "0", "1", "1", "x86_64")])
++
++    def test_bad_lines_skipped(self):
++        text = (
++            "\n"
++            "continued text of a summary\n"
++            "only\ttwo\n"
++            "\t\t1\t1\tx86_64\tno name\n"
++            "c\tX\t1\t1\tx86_64\tbad epoch\n"
++            "d\t\t1\t1\tx86_64\tok\n"
++        )
++        self.assertEqual(
++            packages.parse_rpm_summaries(text), {("d", "0", "1", "1", "x86_64"): "ok"}
++        )
++        self.assertEqual(packages.parse_rpm_summaries(""), {})
++
++    def test_duplicate_key_is_none(self):
++        for text in (
++            "a\t\t1\t1\tx86_64\treal\na\t\t1\t1\tx86_64\tFAKE\n",
++            "a\t\t1\t1\tx86_64\tFAKE\na\t\t1\t1\tx86_64\treal\n",
++            "a\t\t1\t1\tx86_64\tsame\na\t\t1\t1\tx86_64\tsame\na\t\t1\t1\tx86_64\tx\n",
++        ):
++            with self.subTest(text=text):
++                self.assertEqual(
++                    packages.parse_rpm_summaries(text), {("a", "0", "1", "1", "x86_64"): None}
++                )
++
++    def test_epoch_zero_same_key(self):
++        # 空の epoch と "0" は同じ版のキーになる（重なりとして扱う）
++        text = "a\t\t1\t1\tx86_64\tone\na\t0\t1\t1\tx86_64\ttwo\n"
++        self.assertEqual(
++            packages.parse_rpm_summaries(text), {("a", "0", "1", "1", "x86_64"): None}
++        )
++
++    def test_recorded(self):
++        r = packages.parse_rpm_summaries(recorded.RPM_SUMMARIES)
++        self.assertEqual(r[("htop", "0", "3.3.0", "5.el10", "aarch64")], "Interactive process viewer")
++        self.assertEqual(len(r), len(recorded.RPM_ALL_INSTALLED.strip().split("\n")))
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_runner.py b/tests/test_runner.py
+index 9792b38..8b0cf45 100644
+--- a/tests/test_runner.py
++++ b/tests/test_runner.py
+@@ -98,6 +98,11 @@ class SystemTest(unittest.TestCase):
+             self.assertEqual(System().rpm_list(), "out")
+         m.assert_called_once_with(packages.RPM_LIST_ARGV, runner.RPM_TIMEOUT)
+ 
++    def test_rpm_summaries(self):
++        with mock.patch.object(runner, "run_command", return_value="out") as m:
++            self.assertEqual(System().rpm_summaries(), "out")
++        m.assert_called_once_with(packages.RPM_SUMMARY_ARGV, runner.RPM_TIMEOUT)
++
+     def test_dnf_from_repo(self):
+         for names in (["sudo", "glibc"], ("sudo", "glibc")):
+             with self.subTest(type=type(names).__name__):
+diff --git a/tests/test_table.py b/tests/test_table.py
+index 5612f0c..c5174de 100644
+--- a/tests/test_table.py
++++ b/tests/test_table.py
+@@ -175,9 +175,9 @@ def with_ui(**ui):
+     return r
+ 
+ 
+-def entry(name, evr, arch="aarch64", from_repo="baseos"):
++def entry(name, evr, arch="aarch64", from_repo="baseos", summary="desc"):
+     return {"name": name, "epoch": None, "version": evr, "release": "1",
+-            "arch": arch, "evr": evr, "from_repo": from_repo}
++            "arch": arch, "evr": evr, "from_repo": from_repo, "summary": summary}
+ 
+ 
+ class UserInstalledTableTest(unittest.TestCase):
+@@ -200,25 +200,63 @@ class UserInstalledTableTest(unittest.TestCase):
+         sec = section(self.text)
+         self.assertEqual(sec[0], "[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 4 件")
+         self.assertEqual(
+-            [l.split() for l in sec[1:]],
+-            [["パッケージ", "バージョン", "アーキ", "入れた元"],
+-             ["gh", "2.65.0-1", "aarch64", "gh-cli"],
+-             ["git", "2.47.1-1.el10", "aarch64", "appstream"],
+-             ["htop", "3.3.0-5.el10", "aarch64", "epel"],
+-             ["openssl", "1:3.5.1-3.el10", "aarch64", "appstream"]],
++            [l.split(maxsplit=4) for l in sec[1:]],
++            [["パッケージ", "バージョン", "アーキ", "入れた元", "説明"],
++             ["gh", "2.65.0-1", "aarch64", "gh-cli", "GitHub CLI\\x09tool"],
++             ["git", "2.47.1-1.el10", "aarch64", "appstream", "-"],
++             ["htop", "3.3.0-5.el10", "aarch64", "epel", "Interactive process viewer"],
++             ["openssl", "1:3.5.1-3.el10", "aarch64", "appstream",
++              "Utilities from the general purpose cryptography library"]],
+         )
+ 
+     def test_columns_aligned(self):
+         sec = section(self.text)
+-        for word in ("バージョン", "アーキ", "入れた元"):
++        for word in ("バージョン", "アーキ", "入れた元", "説明"):
+             pos = col_of(sec[1], word)
+             self.assertGreater(pos, 0)
+         self.assertEqual(col_of(sec[2], "2.65.0-1"), col_of(sec[1], "バージョン"))
+         self.assertEqual(col_of(sec[2], "aarch64"), col_of(sec[1], "アーキ"))
+         self.assertEqual(col_of(sec[2], "gh-cli"), col_of(sec[1], "入れた元"))
++        self.assertEqual(col_of(sec[2], "GitHub CLI"), col_of(sec[1], "説明"))
++        self.assertEqual(sec[3].rstrip()[-1], "-")
++        self.assertEqual(table.display_width(sec[3]) - 1, col_of(sec[1], "説明"))
+         for l in sec:
+             self.assertEqual(l, l.rstrip())
+ 
++    def test_summary_multiple_versions(self):
++        r = with_ui(status="ok", method="history",
++                    packages=[entry("a", "1.0", summary="same"),
++                              entry("a", "2.0", summary="same"),
++                              entry("a", "3.0", summary="changed"),
++                              entry("b", "1.0", summary="same")])
++        sec = section(table.render_table(r))
++        self.assertTrue(sec[2].endswith("baseos    same"))
++        self.assertTrue(sec[3].endswith("aarch64  baseos"))  # 前の行と同じなので空ける
++        self.assertTrue(sec[4].endswith("baseos    changed"))
++        self.assertTrue(sec[5].endswith("baseos    same"))  # 名前が変われば出す
++
++    def test_summary_null_and_missing(self):
++        old = entry("b", "1.0")
++        del old["summary"]  # 説明の項目が無い前の JSON
++        r = with_ui(status="ok", method="history",
++                    packages=[entry("a", "1.0", summary=None), old])
++        sec = section(table.render_table(r))
++        self.assertTrue(sec[2].endswith("baseos    -"))
++        self.assertTrue(sec[3].endswith("baseos    -"))
++
++    def test_summary_controls_replaced(self):
++        r = with_ui(status="ok", method="history",
++                    packages=[entry("a", "1.0", summary="x\x1b[31my\u009bz\nw")])
++        sec = section(table.render_table(r))
++        self.assertTrue(sec[2].endswith("x\\x1b[31my\\x9bz\\x0aw"))
++        self.assertEqual(len(sec), 3)
++
++    def test_summary_unavailable_notice_shown(self):
++        r = report(summaries=CommandError("not_found"))
++        t = table.render_table(r)
++        msg = [n for n in r["notices"] if n["id"] == "summary_unavailable"][0]["message"]
++        self.assertIn("- " + msg, t)
++
+     def test_fallback_heading(self):
+         r = report(history=recorded_error())
+         self.assertEqual(
+@@ -243,7 +281,7 @@ class UserInstalledTableTest(unittest.TestCase):
+         r = with_ui(status="ok", method="history",
+                     packages=[entry("a", "1.0", from_repo=None)])
+         sec = section(table.render_table(r))
+-        self.assertTrue(sec[2].endswith("aarch64  -"))
++        self.assertTrue(sec[2].endswith("aarch64  -         desc"))
+ 
+     def test_zero(self):
+         r = with_ui(status="ok", method="history", packages=[])
+@@ -576,7 +614,9 @@ class RunningMarkTest(unittest.TestCase):
+         self.assertNotIn("<- 今動いている", line_of(text, "sudo"))
+ 
+     def test_user_installed_marks(self):
+-        self.assertTrue(line_of(self.text, "htop").endswith("epel  <- 今動いている"))
++        self.assertTrue(
++            line_of(self.text, "htop").endswith("Interactive process viewer  <- 今動いている")
++        )
+         self.assertNotIn("<- 今動いている", line_of(self.text, "git"))
+         self.assertNotIn("<- 今動いている", line_of(self.text, "gh"))
+ 
+diff --git a/tojimari/check.py b/tojimari/check.py
+index 8944bdb..26931d1 100644
+--- a/tojimari/check.py
++++ b/tojimari/check.py
+@@ -98,8 +98,11 @@ def os_names_from_repo(userinstalled: dict) -> frozenset[str]:
+     return frozenset(k[0] for k, repo in userinstalled.items() if repo == "anaconda")
+ 
+ 
+-def build_user_installed(installed, userinstalled, os_names, method) -> dict:
+-    """userinstalled が None なら unavailable。"""
++def build_user_installed(
++    installed, userinstalled, os_names, method, summaries=None
++) -> dict:
++    """userinstalled が None なら unavailable。summaries（版のキー → 説明）が
++    None なら、説明はすべて None。"""
+     if userinstalled is None:
+         return {"status": "unavailable", "method": None, "packages": []}
+     names = {k[0] for k in userinstalled} - set(os_names)
+@@ -110,13 +113,29 @@ def build_user_installed(installed, userinstalled, os_names, method) -> dict:
+         key = packages.version_key(
+             pkg.name, pkg.epoch, pkg.version, pkg.release, pkg.arch
+         )
+-        entries.append(packages.version_entry(pkg, userinstalled.get(key)))
++        entry = packages.version_entry(pkg, userinstalled.get(key))
++        entry["summary"] = summaries.get(key) if summaries is not None else None
++        entries.append(entry)
+     entries.sort(key=lambda e: (e["name"], e["version"], e["release"], e["arch"]))
+     return {"status": "ok", "method": method, "packages": entries}
+ 
+ 
++_NO_SUMMARY_ROWS_REASON = "rpm の出力に読み取れる行が無かった"
++
++
++def _collect_summaries(system) -> tuple[dict | None, str | None]:
++    """(版のキー → 説明, 取れなかったときの理由)。"""
++    try:
++        summaries = packages.parse_rpm_summaries(system.rpm_summaries())
++    except CommandError as err:
++        return None, notices.command_reason("rpm", err)
++    if not summaries:
++        return None, _NO_SUMMARY_ROWS_REASON
++    return summaries, None
++
++
+ def _collect_user_installed(system, installed):
+-    """(user_installed, 履歴の問題, 一覧の問題) を返す。"""
++    """(user_installed, 履歴の問題, 一覧の問題, 説明の問題) を返す。"""
+     userinstalled = None
+     list_problem = None
+     try:
+@@ -131,7 +150,12 @@ def _collect_user_installed(system, installed):
+             userinstalled = None
+             list_problem = _NO_RPM_MATCH_REASON
+     if userinstalled is None:
+-        return build_user_installed(installed, None, frozenset(), None), None, list_problem
++        return (
++            build_user_installed(installed, None, frozenset(), None),
++            None,
++            list_problem,
++            None,
++        )
+ 
+     try:
+         os_names = system.history_first_names()
+@@ -141,10 +165,12 @@ def _collect_user_installed(system, installed):
+         os_names = os_names_from_repo(userinstalled)
+         method = "from_repo_fallback"
+         history_problem = history.reason_text(err.kind)
++    summaries, summary_problem = _collect_summaries(system)
+     return (
+-        build_user_installed(installed, userinstalled, os_names, method),
++        build_user_installed(installed, userinstalled, os_names, method, summaries),
+         history_problem,
+         None,
++        summary_problem,
+     )
+ 
+ 
+@@ -201,8 +227,8 @@ def collect(system) -> dict:
+     )
+     running_found = any(v["is_running_kernel"] for v in kernel_entries)
+ 
+-    user_installed, history_problem, list_problem = _collect_user_installed(
+-        system, installed
++    user_installed, history_problem, list_problem, summary_problem = (
++        _collect_user_installed(system, installed)
+     )
+ 
+     staleness_checks, staleness_problems = staleness.collect(
+@@ -236,5 +262,6 @@ def collect(system) -> dict:
+             last_update_problem=staleness_problems["last_update"],
+             running_problem=running_problem,
+             running_unreadable=running_checks["unreadable"] or 0,
++            summary_problem=summary_problem,
+         ),
+     }
+diff --git a/tojimari/notices.py b/tojimari/notices.py
+index 214b83b..b3b141e 100644
+--- a/tojimari/notices.py
++++ b/tojimari/notices.py
+@@ -66,6 +66,10 @@ RUNNING_PARTIAL = (
+     "読めなかったため、印のもとにしていません。"
+     "印の無い版の中にも、動いているものがありえます。"
+ )
++SUMMARY_UNAVAILABLE = (
++    "後から入れたもののパッケージの説明を取得できなかったため（理由: {reason}）、"
++    "説明は表示していません。"
++)
+ 
+ 
+ def command_reason(tool: str, err) -> str:
+@@ -93,6 +97,7 @@ def build_notices(
+     last_update_problem: str | None = None,
+     running_problem: str | None = None,
+     running_unreadable: int = 0,
++    summary_problem: str | None = None,
+ ) -> list[dict]:
+     notices = [
+         {"id": "not_a_guarantee", "message": NOT_A_GUARANTEE},
+@@ -169,4 +174,11 @@ def build_notices(
+                 "message": RUNNING_PARTIAL.format(count=running_unreadable),
+             }
+         )
++    if summary_problem is not None:
++        notices.append(
++            {
++                "id": "summary_unavailable",
++                "message": SUMMARY_UNAVAILABLE.format(reason=summary_problem),
++            }
++        )
+     return notices
+diff --git a/tojimari/packages.py b/tojimari/packages.py
+index 210b3e0..07402f7 100644
+--- a/tojimari/packages.py
++++ b/tojimari/packages.py
+@@ -19,6 +19,14 @@ RPM_FILES_ARGV = [
+     "[F\\t%{FILENAMES}\\n]",
+ ]
+ 
++# 説明は自由な文なので最後の項目にする（中のタブは説明の一部として読む）
++RPM_SUMMARY_ARGV = [
++    "/usr/bin/rpm",
++    "-qa",
++    "--queryformat",
++    "%{NAME}\\t%|EPOCH?{%{EPOCH}}:{}|\\t%{VERSION}\\t%{RELEASE}\\t%{ARCH}\\t%{SUMMARY}\\n",
++]
++
+ DNF_QUERYFORMAT = (
+     "%{name}\t%{epoch}\t%{version}\t%{release}\t%{arch}\t%{from_repo}\n"
+ )
+@@ -146,6 +154,29 @@ def paths_owned_by(file_map, name: str) -> frozenset[str]:
+     )
+ 
+ 
++def parse_rpm_summaries(text: str) -> dict[tuple, str | None]:
++    """版のキー → 説明（空なら None）。形の合わない行は読み飛ばす（ParseError にしない）。
++    同じキーの行が 2 つ以上あれば、そのキーの説明は None にする（偽の行で
++    ほかのパッケージの説明に見せかけるのを防ぐため）。"""
++    result: dict[tuple, str | None] = {}
++    seen: set[tuple] = set()
++    for line in text.split("\n"):
++        fields = line.split("\t", 5)
++        if len(fields) != 6:
++            continue
++        try:
++            pkg = _package_from_fields(fields[:5])
++        except ParseError:
++            continue
++        key = version_key(pkg.name, pkg.epoch, pkg.version, pkg.release, pkg.arch)
++        if key in seen:
++            result[key] = None
++            continue
++        seen.add(key)
++        result[key] = fields[5] if fields[5] != "" else None
++    return result
++
++
+ def parse_dnf_from_repo(text: str) -> dict[tuple, str | None]:
+     result: dict[tuple, str | None] = {}
+     for line in text.split("\n"):
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..6bcd235 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -205,6 +205,9 @@ class System:
+     def rpm_files(self) -> str:
+         return run_command(packages.RPM_FILES_ARGV, RPM_TIMEOUT)
+ 
++    def rpm_summaries(self) -> str:
++        return run_command(packages.RPM_SUMMARY_ARGV, RPM_TIMEOUT)
++
+     def process_scan(self) -> processes.ProcessScan:
+         return scan_processes()
+ 
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..c65a61c 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -7,7 +7,7 @@ from tojimari import display
+ 
+ STATUS_LABEL = {"installed": "入っている", "not_installed": "入っていない"}
+ HEADERS = ["パッケージ", "状態", "バージョン", "アーキ", "入れた元"]
+-USER_INSTALLED_HEADERS = ["パッケージ", "バージョン", "アーキ", "入れた元"]
++USER_INSTALLED_HEADERS = ["パッケージ", "バージョン", "アーキ", "入れた元", "説明"]
+ RUNNING_MARK = "<- 動いている"
+ PROCESS_MARK = "<- 今動いている"
+ SERVICE_MARK = "<- 今動いている（systemd のサービス）"
+@@ -93,17 +93,22 @@ def _user_installed_lines(ui: dict) -> list[str]:
+     rows = []
+     marks = []
+     prev = None
++    prev_summary = None
+     for p in pkgs:
+         marks.append(_mark_text(p))
++        summary = _dash(p.get("summary"))
++        same_name = p["name"] == prev
+         rows.append(
+             [
+-                p["name"] if p["name"] != prev else "",
++                p["name"] if not same_name else "",
+                 p["evr"],
+                 p["arch"],
+-                p.get("from_repo") if p.get("from_repo") is not None else "-",
++                _dash(p.get("from_repo")),
++                summary if not (same_name and summary == prev_summary) else "",
+             ]
+         )
+         prev = p["name"]
++        prev_summary = summary
+     formatted = _format_rows(USER_INSTALLED_HEADERS, rows)
+     lines = [formatted[0]]
+     for line, mark in zip(formatted[1:], marks):

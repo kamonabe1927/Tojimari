@@ -1,0 +1,124 @@
+{
+ "duration_api_ms": 153161,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 1.4341632000000002,
+ "usage": {
+  "input_tokens": 50,
+  "cache_creation_input_tokens": 86017,
+  "cache_read_input_tokens": 1947836,
+  "output_tokens": 17813,
+  "output_tokens_details": {
+   "thinking_tokens": 3635
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 86017,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1158,
+    "cache_read_input_tokens": 100857,
+    "cache_creation_input_tokens": 805,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 805
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 50,
+   "outputTokens": 17813,
+   "cacheReadInputTokens": 1947836,
+   "cacheCreationInputTokens": 86017,
+   "webSearchRequests": 0,
+   "costUSD": 1.4341632000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3635,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 86017,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01S3N8NkKcPJGXt3H6k2ikBp",
+   "tool_input": {
+    "command": "python3.12 -B -m unittest 2>&1 | tail -3",
+    "description": "Run baseline test suite"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_015NNFyWeNCjGJvMG3hURiWD",
+   "tool_input": {
+    "command": "python3.12 -B -m unittest",
+    "description": "Run baseline test suite"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01HdCLQyru6nCMwTaT7WezrS",
+   "tool_input": {
+    "command": "git -C ~/ael-work/md-T02-1 status --short",
+    "description": "Show changed files"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 49,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "表でも JSON でも、OS の名前と版が先頭に出るようにしました。テストは `python3.12 -m unittest` で 420 件すべて通っています（元の 402 件に 18 件を足しました）。AlmaLinux の実機ではまだ動かしていません。コミットと push はしていません。\n\n**出力の形**\n- 表: 見出しのすぐ次の行に `OS: AlmaLinux 10.2 (Purple Lion)` のように出ます。`OS: ` の後ろは、OS の名前と版を空白でつないだものです。版（`VERSION`）が無いときは番号だけの版（`VERSION_ID`）を使います。どちらも取れないときは `OS: -` になります。\n- JSON: `system.os` に `name`・`version`・`version_id` の 3 つを足しました。`format`・`schema_version`・`generated_at` のすぐ後に来るよう、`system` を `run` より前に移し、その中でも `os` を先頭にしています。\n  - キーの並びには意味を持たせない決まりなので、`schema_version` は 1 のままです。\n  - ファイルが読めないときは `system.os` が null になります。キーが無い・読めないときは、その項目だけが null です。\n- 取り方: `/etc/os-release` を読むだけで、無ければ `/usr/lib/os-release` を読みます。コマンドは実行しません。\n\n**決めたこと（`docs/output-1.1.md` に先に書いてから実装しました）**\n- 出すのは上の 3 つのキーだけで、`ID` や `PRETTY_NAME` などほかのキーは出しません。確認に要らない実機の情報を JSON に入れない、という今の決まりに合わせました。\n- 読めなかったときに `[注意]` は足していません。表に `OS: -` と出れば分かり、確認の結果には関わらないためです。\n- 読んだ値をそのまま出すだけで、AlmaLinux かどうかの判定には使っていません。対応する版は `spec-1.1.md` で未決のままにしています。\n- 制御文字の扱いはほかの値と同じです。表では見える形に置き換え、JSON ではエスケープします。\n\n**変えたファイル**\n- `docs/output-1.1.md`: 更新の記録、2.1、2.10 を新しく足した、3.1、3.2\n- `tojimari/runner.py`: `read_os_release()` と `System.os_release()` を足した\n- `tojimari/check.py`: `parse_os_release()` を足し、レポートに `system.os` を入れた\n- `tojimari/table.py`: OS の行を足した\n- `tests/recorded.py`: テスト用の os-release を足した（形だけまねた架空の値）\n- `tests/test_check.py`・`tests/test_table.py`・`tests/test_runner.py`: 並びが変わったテストを直し、新しいテストを足した\n\n**実機で見てほしいこと**\n1. `sudo python3 -B -m tojimari check` の 2 行目に、期待どおりの OS 名と版が出るか。\n2. `--json` の出力で、`system.os` の 3 つの値が `/etc/os-release` の中身と合っているか。\n\nコードネームの \"Purple Lion\" はテストと文書の例に入れた架空の値で、10.2 の本当のコードネームかどうかは確かめていません。",
+ "ttft_ms": 1139,
+ "type": "result",
+ "duration_ms": 159797,
+ "ttft_stream_ms": 840,
+ "time_to_request_ms": 210,
+ "first_content_frame_ms": 840,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

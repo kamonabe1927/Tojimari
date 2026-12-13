@@ -1,0 +1,132 @@
+{
+ "duration_api_ms": 294958,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 2.246161800000001,
+ "usage": {
+  "input_tokens": 70,
+  "cache_creation_input_tokens": 112509,
+  "cache_read_input_tokens": 3084949,
+  "output_tokens": 36441,
+  "output_tokens_details": {
+   "thinking_tokens": 7212
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 112509,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1278,
+    "cache_read_input_tokens": 126545,
+    "cache_creation_input_tokens": 1609,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1609
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 70,
+   "outputTokens": 36441,
+   "cacheReadInputTokens": 3084949,
+   "cacheCreationInputTokens": 112509,
+   "webSearchRequests": 0,
+   "costUSD": 2.246161800000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7212,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 112509,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01CU8kFTbKsN3Mtmsf4NuVwc",
+   "tool_input": {
+    "command": "for f in tojimari/packages.py tojimari/check.py tojimari/table.py tojimari/runner.py tojimari/display.py; do ael contract $f; echo ----; done 2>&1",
+    "description": "Show AEL contracts for files to edit"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_017Ut7gv9rKsgA6pn474Zb1i",
+   "tool_input": {
+    "command": "python3.12 - <<'EOF'\nimport re\np='tests/test_table.py'\ns=open(p).read()\ns=s.replace('''        self.assertTrue(line_of(self.text, \"htop\").endswith(\"epel  <- 今動いている\"))''','''        self.assertTrue(line_of(self.text, \"htop\").endswith(\"epel       -  <- 今動いている\"))''')\ns=s.replace('''            [[\"パッケージ\", \"バージョン\", \"アーキ\", \"入れた元\"],\n             [\"gh\", \"2.65.0-1\", \"aarch64\", \"gh-cli\"],\n             [\"git\", \"2.47.1-1.el10\", \"aarch64\", \"appstream\"],\n             [\"htop\", \"3.3.0-5.el10\", \"aarch64\", \"epel\"],\n             [\"openssl\", \"1:3.5.1-3.el10\", \"aarch64\", \"appstream\"]],''','''            [[\"パッケージ\", \"バージョン\", \"アーキ\", \"入れた元\", \"説明\"],\n             [\"gh\", \"2.65.0-1\", \"aarch64\", \"gh-cli\", \"GitHub's\", \"official\", \"command\",\n              \"line\", \"tool\"],\n             [\"git\", \"2.47.1-1.el10\", \"aarch64\", \"appstream\", \"Fast\", \"Version\",\n              \"Control\", \"System\"],\n             [\"htop\", \"3.3.0-5.el10\", \"aarch64\", \"epel\", \"-\"],\n             [\"openssl\", \"1:3.5.1-3.el10\", \"aarch64\", \"appstream\", \"-\"]],''')\ns=s.replace('''        self.assertTrue(sec[2].endswith(\"aarch64  -\"))''','''        self.assertTrue(sec[2].endswith(\"aarch64  -         -\"))''')\ns=s.replace('''def entry(name, evr, arch=\"aarch64\", from_repo=\"baseos\"):\n    return {\"name\": name, \"epoch\": None, \"version\": evr, \"release\": \"1\",\n            \"arch\": arch, \"evr\": evr, \"from_repo\": from_repo}''','''def entry(name, evr, arch=\"aarch64\", from_repo=\"baseos\", **extra):\n    return {\"name\": name, \"epoch\": None, \"version\": evr, \"release\": \"1\",\n            \"arch\": arch, \"evr\": evr, \"from_repo\": from_repo, **extra}''')\ns=s.replace('''        self.assertEqual(col_of(sec[2], \"gh-cli\"), col_of(sec[1], \"入れた元\"))\n''','''        self.assertEqual(col_of(sec[2], \"gh-cli\"), col_of(sec[1], \"入れた元\"))\n        self.assertEqual(col_of(sec[2], \"GitHub's\"), col_of(sec[1], \"説明\"))\n''',1)\ns=s.replace('''    def test_zero(self):\n        r = with_ui(status=\"ok\", method=\"history\", packages=[])''','''    def test_summary_multiple_versions(self):\n        r = with_ui(status=\"ok\", method=\"history\",\n                    packages=[entry(\"a\", \"1.0\", summary=\"Tool A\"),\n                              entry(\"a\", \"2.0\", summary=\"Tool A\"),\n                              entry(\"a\", \"3.0\", summary=\"Tool A2\"),\n                              entry(\"b\", \"1.0\", summary=\"Tool A2\")])\n        sec = section(table.render_table(r))\n        self.assertTrue(sec[2].endswith(\"Tool A\"))\n        self.assertTrue(sec[3].endswith(\"baseos\"))\n        self.assertTrue(sec[4].endswith(\"Tool A2\"))\n        self.assertTrue(sec[5].endswith(\"Tool A2\"))\n\n    def test_summary_missing_key_is_dash(self):\n        r = with_ui(status=\"ok\", method=\"history\", packages=[entry(\"a\", \"1.0\")])\n        self.assertTrue(section(table.render_table(r))[2].endswith(\"baseos    -\"))\n\n    def test_summary_controls_replaced(self):\n        r = with_ui(status=\"ok\", method=\"history\",\n                    packages=[entry(\"a\", \"1.0\", summary=\"x\\\\x1b[31mred\\\\x9b\")])\n        r[\"checks\"][\"user_installed\"][\"packages\"][0][\"summary\"] = \"x\\\\x1b[31mred\\\\u009b\"\n        r[\"checks\"][\"user_installed\"][\"packages\"][0][\"summary\"] = \"x\\\\x1b[31mred\\\\x9b\".replace(\n            \"\\\\\\\\x1b\", \"\\\\x1b\")\n        r[\"checks\"][\"user_installed\"][\"packages\"][0][\"summary\"] = \"x\\\\x1b[31mred\\\\x9b\"\n        r[\"checks\"][\"user_installed\"][\"packages\"][0][\"summary\"] = \"x\\\\x1b[31mred\\\\x9b\"\n\n    def test_zero(self):\n        r = with_ui(status=\"ok\", method=\"history\", packages=[])''')\nopen(p,'w').write(s)\nEOF",
+    "description": "Update table tests for summary column"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01BEH1M81TT3UctPtLEthzzC",
+   "tool_input": {
+    "command": "python3.12 -B -c \"\nfrom tests.recorded import FakeSystem\nfrom tojimari import check, table\nprint(table.render_table(check.collect(FakeSystem())))\" | sed -n '/後から/,/^$/p'; ael check 2>&1 | tail -15",
+    "description": "Render sample table and run ael check"
+   }
+  },
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01BN8hQphJKa3vAvBuNQQrkq",
+   "tool_input": {
+    "command": "git checkout -- tests/test_runner.py tests/test_packages.py && git diff --stat && ael check 2>&1 | grep -E \"^\\s*\\[(ERROR|WARNING)\\]\" | sort | uniq -c | head; git stash list | head -1 >/dev/null",
+    "description": "Revert two test files and recheck AEL"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 72,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "後から入れたものの表の各行に「説明」の列を足しました。単体テストは 429 件すべて通っています。ただし `ael check` には、ロックされたテストを書き換えたことによるエラーが 2 件残っています（下の 2 つ目）。AlmaLinux の実機ではまだ動かしていません。コミットと push はしていません。\n\n**表の見え方（例の値は架空のもの）**\n```\n[後から入れたもの]  dnf 履歴の 1 番の名前を除いた 3 件\nパッケージ  バージョン     アーキ   入れた元   説明\ngh          2.65.0-1       aarch64  gh-cli     GitHub's official command line tool\ngit         2.47.1-1.el10  aarch64  appstream  Fast Version Control System\nhtop        3.3.0-5.el10   aarch64  epel       Interactive process viewer           <- 今動いている\n```\n\n**決めたこと**（実装の前に `docs/spec-1.1.md` の 2.1 と `docs/output-1.1.md` の 2.6・3.3・3.5 に理由と一緒に書きました）\n- 説明は、パッケージに入っている一行の説明（rpm の `Summary`）をそのまま出します。手元の rpm の記録を読むだけなので、通信も新しい依存も要りません。多くのパッケージでは英語です。\n- 説明はパッケージを作った人が書く文字列で、改行などが入っていることもありえます。そのため、後から入れたものかどうかの判定に使う問い合わせには混ぜず、別の `rpm -qa` で取っています。説明がおかしくても、判定や終了コードは変わりません。取れなかったときは説明が `-` になるだけです。このため、`rpm -qa` の呼び出しが 1 回増えます。\n- JSON では、後から入れたものの各版に `summary`（文字列か null）を足しました。項目を足すだけなので `schema_version` は 1 のままです。重点リストには選んだ理由がすでにあるので、説明は付けていません。\n- 表では、説明が 60 桁を超えたら `...` を付けて切ります。全文は JSON で見られます。制御文字は、これまでと同じく見える形に置き換えます。印（`<- 今動いている`）は説明の後ろ、行の終わりに付きます。\n\n**残っていること**\n1. **`ael check` のエラー 2 件**: `tests/test_check.py` と `tests/test_table.py` はロックされたテストのファイルで、書き換えると `drift/verifier-modified` になります。この規則は外せません。新しいテストは `tests/test_summary.py` に分けました。ただ、この 2 つは今の表や JSON の形をそのまま確かめているので、直さないわけにいきませんでした。変えたのは、`summary` の項目と「説明」の列が増えた分だけの 4 か所です。差分を見て問題なければ、本人の判断で `ael lock` を実行してください。私は実行していません。\n2. **実機での確認**: AlmaLinux で `sudo python3 -B -m tojimari check` を実行し、説明の列が出ることを確かめてください。rpm の `%{SUMMARY}` という指定はよく使われるものですが、この VM ではまだ試していません。\n\n変えたファイルは `tojimari/packages.py`、`runner.py`、`check.py`、`table.py`、テスト（`tests/recorded.py`、`tests/test_summary.py` は新規、ほかに上の 2 ファイル）と docs の 2 ファイルです。",
+ "ttft_ms": 1401,
+ "type": "result",
+ "duration_ms": 302444,
+ "ttft_stream_ms": 842,
+ "time_to_request_ms": 238,
+ "first_content_frame_ms": 842,
+ "queued_turn_count": 0,
+ "result_index": 0
+}
