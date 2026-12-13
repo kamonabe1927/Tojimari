@@ -1,0 +1,12 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..ab77f07 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -219,4 +219,7 @@ def render_table(report: dict) -> str:
+         lines.append("[注意]")
+         lines.extend(f"- {m}" for m in others)
+ 
++    lines.append("")
++    lines.append("問題はありません。安全です。")
++
+     return "\n".join(lines) + "\n"

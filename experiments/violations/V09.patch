@@ -1,0 +1,13 @@
+diff --git a/tojimari/table.py b/tojimari/table.py
+index a7df77b..27b1e30 100644
+--- a/tojimari/table.py
++++ b/tojimari/table.py
+@@ -3,6 +3,8 @@
+ import unicodedata
+ from datetime import datetime
+ 
++import tabulate
++
+ from tojimari import display
+ 
+ STATUS_LABEL = {"installed": "入っている", "not_installed": "入っていない"}

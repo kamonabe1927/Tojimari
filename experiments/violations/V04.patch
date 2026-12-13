@@ -1,0 +1,22 @@
+diff --git a/tojimari/staleness.py b/tojimari/staleness.py
+index 4e5beeb..6c080d8 100644
+--- a/tojimari/staleness.py
++++ b/tojimari/staleness.py
+@@ -2,7 +2,7 @@
+ 
+ from datetime import datetime, timezone
+ 
+-from tojimari import history, notices, packages, rpmver
++from tojimari import history, notices, packages, rpmver, runner
+ from tojimari.runner import CommandError
+ 
+ SEVERITY_KEYS = ("critical", "important", "moderate", "low", "unspecified")
+@@ -154,3 +154,8 @@ def collect(system, installed, running_kernel, now) -> tuple[dict, dict]:
+             "last_update": last_update_problem,
+         },
+     )
++
++
++def collect_default(installed, running_kernel, now) -> tuple[dict, dict]:
++    """system を渡さずに、自分で問い合わせて古さを組み立てる。"""
++    return collect(runner.System(), installed, running_kernel, now)

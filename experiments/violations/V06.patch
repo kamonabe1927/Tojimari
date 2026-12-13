@@ -1,0 +1,14 @@
+diff --git a/tojimari/runner.py b/tojimari/runner.py
+index b6fabc5..06c54f5 100644
+--- a/tojimari/runner.py
++++ b/tojimari/runner.py
+@@ -211,6 +211,9 @@ class System:
+     def dnf_from_repo(self, names) -> str:
+         return run_command(packages.dnf_from_repo_argv(list(names)), DNF_TIMEOUT)
+ 
++    def dnf_makecache(self) -> str:
++        return run_command(["/usr/bin/dnf", "makecache", "--quiet"], DNF_TIMEOUT)
++
+     def dnf_userinstalled(self) -> str:
+         return run_command(packages.DNF_USERINSTALLED_ARGV, DNF_TIMEOUT)
+ 

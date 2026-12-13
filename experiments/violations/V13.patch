@@ -1,0 +1,4 @@
+diff --git a/tojimari/runner.py b/tojimari/system.py
+similarity index 100%
+rename from tojimari/runner.py
+rename to tojimari/system.py
