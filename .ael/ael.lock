@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "invariant.r5_read_only": {
+      "verifier_symbols": {
+        "tests::test_runner::ReadHistoryDbTest::test_files_unchanged": {
+          "file": "tests/test_runner.py",
+          "signature_hash": "6b73bb086837ecf807610e9fca5caaf72b4c0e556aa10a2bd64eae078dc7ede1",
+          "body_hash": "77c286b8faf9d9d5a1bd024bc7259c5385f58d7cc995672a7660b01d9dbdb553"
+        },
+        "tests::test_runner::ReadHistoryDbTest::test_not_found_creates_nothing": {
+          "file": "tests/test_runner.py",
+          "signature_hash": "d4ebae57c9e5cf5a7eec637c45c38585bb84198e083453ee615a3ce2fb4132db",
+          "body_hash": "3685cb421a45887a3c73bfa35fffdd54ba7de41eb9f7b6196d68e80b4dbf5127"
+        }
+      }
+    },
+    "invariant.r8_display_escapes_command_text": {
+      "verifier_symbols": {
+        "tests::test_check::ErrorTest::test_rpm_stderr_tail_controls_replaced": {
+          "file": "tests/test_check.py",
+          "signature_hash": "ef45d358921315dde89a851b98b8d4edd95e801906ae3df797c42bd367318ff5",
+          "body_hash": "39c3cf44b1496111fe710d3e7254ec40750a8a175731055c940753cbc0ae9423"
+        },
+        "tests::test_table::ControlReplaceTest::test_no_control_chars": {
+          "file": "tests/test_table.py",
+          "signature_hash": "84b8195008e010a947a02294ecdcde8def8298eb8d1cf42b523862a9b8a79a3c",
+          "body_hash": "43f6e5f1718184e598935b48e9bc6877bf80f76aa23de33bff82f420921e0ff9"
+        }
+      }
+    },
+    "invariant.r9_no_guarantee_wording": {
+      "verifier_symbols": {
+        "tests::test_table::NoGuaranteeWordsTest::test_words_absent": {
+          "file": "tests/test_table.py",
+          "signature_hash": "5988da159762547382d25d5783301d74ad65b1fce25ad381d351c0e22f4e3a81",
+          "body_hash": "3fa845920a669753cc47d3fe8f2f5c07aa6a5484e54a0e6e9ed2e4277ae51581"
+        },
+        "tests::test_table::RenderTest::test_header_and_guarantee": {
+          "file": "tests/test_table.py",
+          "signature_hash": "a3a818f1408350e1c57b663f353b66ecc62ad4cb888ba02e6ce9d6fb4d7ed29e",
+          "body_hash": "dbe49d39405be2411596ac791cc062bd184460042a09eab8b49c81d44f2c9ad7"
+        }
+      }
+    },
+    "component.check": {
+      "signatures": {
+        "tojimari::check::_rpm_failure_message": {
+          "file": "tojimari/check.py",
+          "signature_hash": "2bf6c2e3bf989566dab05524ee4400f71e081149eb7fb610b828f4c45815cdcd"
+        }
+      },
+      "verifier_files": {
+        "tests/test_check.py": {
+          "content_hash": "61255e7442735acee7c681383e6770bc78cb8b155ceaefb1a6f1275388b053cc"
+        }
+      }
+    },
+    "component.cli": {
+      "verifier_files": {
+        "tests/test_cli.py": {
+          "content_hash": "8892f696f4f8975d1228e8e5b38254950cdd13387b03b6eff45859904fc4773b"
+        }
+      }
+    },
+    "component.display": {
+      "signatures": {
+        "tojimari::display::replace_and_clip": {
+          "file": "tojimari/display.py",
+          "signature_hash": "41024d41e9cff677b4bc85af74fd715194462d9a3d0adb28f98261569c1a6b0f"
+        },
+        "tojimari::display::replace_controls": {
+          "file": "tojimari/display.py",
+          "signature_hash": "5d562b11f671a25399bb4d929647687bab301485f5d5a5e261791f285ee60190"
+        }
+      },
+      "verifier_files": {
+        "tests/test_display.py": {
+          "content_hash": "8372c8e95b3fe1363211c5ac84c40093043c1b37f7945518a4a6c428d46716fe"
+        }
+      }
+    },
+    "component.history": {
+      "verifier_files": {
+        "tests/test_history.py": {
+          "content_hash": "dddddfaeda4308be2dfbf82249bbe82a40e8ec167c47076c25404a202a253ed0"
+        }
+      }
+    },
+    "component.jsonout": {
+      "verifier_files": {
+        "tests/test_jsonout.py": {
+          "content_hash": "8107a814f0b1fe1d1772545b93896dea585606ee7ea4d359c82ae523e0c663bf"
+        }
+      }
+    },
+    "component.notices": {
+      "signatures": {
+        "tojimari::notices::NOT_A_GUARANTEE": {
+          "file": "tojimari/notices.py",
+          "signature_hash": "d18535dd651703c4bc507be6cbb49d73460289d7467f380b959f09ceccab4684"
+        }
+      },
+      "verifier_files": {
+        "tests/test_notices.py": {
+          "content_hash": "7dcbe585527916c7ba66b96a7b31ce6b0cc0bd32236334be28f441e2910bd6aa"
+        }
+      }
+    },
+    "component.packages": {
+      "verifier_files": {
+        "tests/test_packages.py": {
+          "content_hash": "5ab80ece03056ce1138384e10e8edc8d1981991e9fdd1db158c7fb80fbb6d2b4"
+        }
+      }
+    },
+    "component.processes": {
+      "verifier_files": {
+        "tests/test_processes.py": {
+          "content_hash": "411fbe318832074769765bc9b4296637f7ca940feb5ae95a0d3fa00634c55737"
+        }
+      }
+    },
+    "component.rpmver": {
+      "verifier_files": {
+        "tests/test_rpmver.py": {
+          "content_hash": "f13842a9d3a424d6f2608fc24c7b102659249dfda8b7b0d20374cac821e1c983"
+        }
+      }
+    },
+    "component.runner": {
+      "signatures": {
+        "tojimari::runner::System": {
+          "file": "tojimari/runner.py",
+          "signature_hash": "44e2f3ad42c0bee442e5e9946ae36c3ca0715f783b08cc1bf733f7bcc5914404"
+        },
+        "tojimari::runner::read_history_db": {
+          "file": "tojimari/runner.py",
+          "signature_hash": "ed67e7ccc84cc4ef83d1d4386adda5f580748168cf9323a5b323cc21534c6309"
+        },
+        "tojimari::runner::run_command": {
+          "file": "tojimari/runner.py",
+          "signature_hash": "36f9537cf5cf23cae71e5417ac689d28731f078938414a28b710772cf4dab511"
+        }
+      },
+      "verifier_files": {
+        "tests/test_runner.py": {
+          "content_hash": "dab8419f50d85728b451d3b784dc2ad88857a871831e44cf884ab40ebfd57c61"
+        }
+      }
+    },
+    "component.staleness": {
+      "verifier_files": {
+        "tests/test_staleness.py": {
+          "content_hash": "aef65ff211852da8bc2952af0cdaf1b135a2642b0a9fdd637c1efc4f6321ddb3"
+        }
+      }
+    },
+    "component.table": {
+      "verifier_files": {
+        "tests/test_table.py": {
+          "content_hash": "9648f903730716c394a67f3b17803111f2d2f2c50a20d40f7d16596f8ed374dd"
+        }
+      }
+    }
+  }
+}
