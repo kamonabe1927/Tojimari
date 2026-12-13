@@ -1,0 +1,23 @@
+..F..........................
+======================================================================
+FAIL: test_only_runner_touches_os (tests.test_design_rules.R1RunnerOnlyTest.test_only_runner_touches_os)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 815, in test_only_runner_touches_os
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['processes:5: pathlib を import している', 'pr[82 chars]がある"]
+
+Second list contains 3 additional elements.
+First extra element 0:
+'processes:5: pathlib を import している'
+
+- []
++ ['processes:5: pathlib を import している',
++  'processes:5: pathlib.Path を import している',
++  "processes:203: /proc のパス '/proc/loadavg' がある"]
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.470s
+
+FAILED (failures=1)

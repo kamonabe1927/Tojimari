@@ -1,0 +1,37 @@
+..F.............F............
+======================================================================
+FAIL: test_only_runner_touches_os (tests.test_design_rules.R1RunnerOnlyTest.test_only_runner_touches_os)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 815, in test_only_runner_touches_os
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['packages:5: subprocess を import している']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'packages:5: subprocess を import している'
+
+- []
++ ['packages:5: subprocess を import している']
+
+======================================================================
+FAIL: test_subprocess_uses_list_and_no_shell (tests.test_design_rules.R6NoShellTest.test_subprocess_uses_list_and_no_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 961, in test_subprocess_uses_list_and_no_shell
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['packages:101: shell=False を明示していない']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'packages:101: shell=False を明示していない'
+
+- []
++ ['packages:101: shell=False を明示していない']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.470s
+
+FAILED (failures=2)

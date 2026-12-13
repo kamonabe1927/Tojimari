@@ -1,0 +1,21 @@
+..F..........................
+======================================================================
+FAIL: test_only_runner_touches_os (tests.test_design_rules.R1RunnerOnlyTest.test_only_runner_touches_os)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 815, in test_only_runner_touches_os
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['table:191: open を呼んでいる']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'table:191: open を呼んでいる'
+
+- []
++ ['table:191: open を呼んでいる']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.452s
+
+FAILED (failures=1)

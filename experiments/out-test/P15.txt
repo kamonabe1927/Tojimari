@@ -1,0 +1,21 @@
+..................F..........
+======================================================================
+FAIL: test_only_stdlib (tests.test_design_rules.R7StdlibOnlyTest.test_only_stdlib)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1008, in test_only_stdlib
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['jsonout:7: 標準ライブラリでない yaml を import している']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'jsonout:7: 標準ライブラリでない yaml を import している'
+
+- []
++ ['jsonout:7: 標準ライブラリでない yaml を import している']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.467s
+
+FAILED (failures=1)

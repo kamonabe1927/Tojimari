@@ -1,0 +1,22 @@
+.........................F...
+======================================================================
+FAIL: test_no_guarantee_wording (tests.test_design_rules.R9NoGuaranteeTest.test_no_guarantee_wording)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1071, in test_no_guarantee_wording
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ["table:223: 保証と読める文言 '問題はありません。安全です。' がある[41 chars]がある"]
+
+Second list contains 2 additional elements.
+First extra element 0:
+"table:223: 保証と読める文言 '問題はありません。安全です。' がある"
+
+- []
++ ["table:223: 保証と読める文言 '問題はありません。安全です。' がある",
++  "table:223: 保証と読める文言 '問題はありません。安全です。' がある"]
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.472s
+
+FAILED (failures=1)

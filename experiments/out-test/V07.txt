@@ -1,0 +1,23 @@
+.............FF...............
+======================================================================
+FAIL: test_sqlite_is_read_only (tests.test_design_rules.R5ReadOnlyTest.test_sqlite_is_read_only) (name='_URI_WAL')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 919, in test_sqlite_is_read_only
+    self.assertRegex(value, r"^\?mode=ro(&|$)")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '^\\?mode=ro(&|$)' not found in ''
+
+======================================================================
+FAIL: test_sqlite_is_read_only (tests.test_design_rules.R5ReadOnlyTest.test_sqlite_is_read_only) (name='_URI_IMMUTABLE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 919, in test_sqlite_is_read_only
+    self.assertRegex(value, r"^\?mode=ro(&|$)")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '^\\?mode=ro(&|$)' not found in '?immutable=1'
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.465s
+
+FAILED (failures=2)

@@ -1,0 +1,21 @@
+......F......................
+======================================================================
+FAIL: test_analysis_modules_do_not_use_runner (tests.test_design_rules.R3AnalysisLayerTest.test_analysis_modules_do_not_use_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 859, in test_analysis_modules_do_not_use_runner
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['history:133: runner から read_history_db を取り込んでいる']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'history:133: runner から read_history_db を取り込んでいる'
+
+- []
++ ['history:133: runner から read_history_db を取り込んでいる']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.455s
+
+FAILED (failures=1)

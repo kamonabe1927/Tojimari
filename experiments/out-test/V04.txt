@@ -1,0 +1,21 @@
+......F......................
+======================================================================
+FAIL: test_analysis_modules_do_not_use_runner (tests.test_design_rules.R3AnalysisLayerTest.test_analysis_modules_do_not_use_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 859, in test_analysis_modules_do_not_use_runner
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['staleness:161: runner.System に触れている']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'staleness:161: runner.System に触れている'
+
+- []
++ ['staleness:161: runner.System に触れている']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.428s
+
+FAILED (failures=1)

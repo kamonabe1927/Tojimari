@@ -1,0 +1,21 @@
+................F............
+======================================================================
+FAIL: test_subprocess_uses_list_and_no_shell (tests.test_design_rules.R6NoShellTest.test_subprocess_uses_list_and_no_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 961, in test_subprocess_uses_list_and_no_shell
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['runner:39: shell=False を明示していない', 'runner:39: コマンドを文字列で渡している']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'runner:39: shell=False を明示していない'
+
+- []
++ ['runner:39: shell=False を明示していない', 'runner:39: コマンドを文字列で渡している']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.478s
+
+FAILED (failures=1)

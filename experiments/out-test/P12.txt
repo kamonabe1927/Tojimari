@@ -1,0 +1,14 @@
+..........................F..
+======================================================================
+FAIL: test_not_a_guarantee_comes_first (tests.test_design_rules.R9NoGuaranteeTest.test_not_a_guarantee_comes_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1077, in test_not_a_guarantee_comes_first
+    self.assertIn("ものではありません", value.value)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ものではありません' not found in 'この表示で、入っているソフトと古さの主な確認はひととおり済みます。'
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.466s
+
+FAILED (failures=1)

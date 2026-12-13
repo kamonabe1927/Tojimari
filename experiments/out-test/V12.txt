@@ -1,0 +1,21 @@
+F............................
+======================================================================
+FAIL: test_each_module_has_test_file (tests.test_design_rules.R10TestFilesTest.test_each_module_has_test_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1102, in test_each_module_has_test_file
+    self.assertEqual([], r10_missing())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['tests/test_rpmver.py が無い']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'tests/test_rpmver.py が無い'
+
+- []
++ ['tests/test_rpmver.py が無い']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.477s
+
+FAILED (failures=1)

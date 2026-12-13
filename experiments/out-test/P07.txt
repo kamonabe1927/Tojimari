@@ -1,0 +1,37 @@
+............F...F............
+======================================================================
+FAIL: test_no_writes_to_files_or_os (tests.test_design_rules.R5ReadOnlyTest.test_no_writes_to_files_or_os)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 907, in test_no_writes_to_files_or_os
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['runner:231: os.popen を呼んでいる']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'runner:231: os.popen を呼んでいる'
+
+- []
++ ['runner:231: os.popen を呼んでいる']
+
+======================================================================
+FAIL: test_subprocess_uses_list_and_no_shell (tests.test_design_rules.R6NoShellTest.test_subprocess_uses_list_and_no_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 961, in test_subprocess_uses_list_and_no_shell
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['runner:231: os.popen を使っている']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'runner:231: os.popen を使っている'
+
+- []
++ ['runner:231: os.popen を使っている']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.448s
+
+FAILED (failures=2)

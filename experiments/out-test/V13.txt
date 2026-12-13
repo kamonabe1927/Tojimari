@@ -1,0 +1,105 @@
+F.FE.........E.EE....F......F
+======================================================================
+ERROR: test_runner_is_where_it_happens (tests.test_design_rules.R1RunnerOnlyTest.test_runner_is_where_it_happens)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 818, in test_runner_is_where_it_happens
+    mods = {m for _line, m in _imports(_trees()["runner"])}
+                                       ~~~~~~~~^^^^^^^^^^
+KeyError: 'runner'
+
+======================================================================
+ERROR: test_sqlite_is_read_only (tests.test_design_rules.R5ReadOnlyTest.test_sqlite_is_read_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 915, in test_sqlite_is_read_only
+    suffixes = _uri_suffixes(trees["runner"])
+                             ~~~~~^^^^^^^^^^
+KeyError: 'runner'
+
+======================================================================
+ERROR: test_run_command_gets_lists (tests.test_design_rules.R6NoShellTest.test_run_command_gets_lists)
+runner.run_command に渡すのは、packages でリストとして作ったものだけ。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 970, in test_run_command_gets_lists
+    c for c in _calls(trees["runner"]) if _dotted(c.func) == "run_command"
+                      ~~~~~^^^^^^^^^^
+KeyError: 'runner'
+
+======================================================================
+ERROR: test_subprocess_uses_list_and_no_shell (tests.test_design_rules.R6NoShellTest.test_subprocess_uses_list_and_no_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 962, in test_subprocess_uses_list_and_no_shell
+    runs = [c for c in _calls(trees["runner"]) if _dotted(c.func) == "subprocess.run"]
+                              ~~~~~^^^^^^^^^^
+KeyError: 'runner'
+
+======================================================================
+FAIL: test_each_module_has_test_file (tests.test_design_rules.R10TestFilesTest.test_each_module_has_test_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1102, in test_each_module_has_test_file
+    self.assertEqual([], r10_missing())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['tests/test_system.py が無い']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'tests/test_system.py が無い'
+
+- []
++ ['tests/test_system.py が無い']
+
+======================================================================
+FAIL: test_only_runner_touches_os (tests.test_design_rules.R1RunnerOnlyTest.test_only_runner_touches_os)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 815, in test_only_runner_touches_os
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['system:3: os を import している', 'system:4: [172 chars]がある"]
+
+Second list contains 7 additional elements.
+First extra element 0:
+'system:3: os を import している'
+
+- []
++ ['system:3: os を import している',
++  'system:4: sqlite3 を import している',
++  'system:5: subprocess を import している',
++  'system:80: open を呼んでいる',
++  'system:96: open を呼んでいる',
++  'system:161: open を呼んでいる',
++  "system:167: /proc のパス '/proc' がある"]
+
+======================================================================
+FAIL: test_stderr_goes_through_display (tests.test_design_rules.R8DisplayTest.test_stderr_goes_through_display)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1020, in test_stderr_goes_through_display
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['system:23: stderr_tail を display を通さずに使っている']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'system:23: stderr_tail を display を通さずに使っている'
+
+- []
++ ['system:23: stderr_tail を display を通さずに使っている']
+
+======================================================================
+FAIL: test_modules_found (tests.test_design_rules.SanityTest.test_modules_found)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 803, in test_modules_found
+    self.assertIn(name, names)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 'runner' not found in {'system', 'check', '__init__', 'history', 'cli', '__main__', 'display', 'notices', 'jsonout', 'processes', 'packages', 'rpmver', 'table', 'staleness'}
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.478s
+
+FAILED (failures=4, errors=4)

@@ -1,0 +1,21 @@
+..........F..................
+======================================================================
+FAIL: test_commands_are_read_only (tests.test_design_rules.R5ReadOnlyTest.test_commands_are_read_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 899, in test_commands_are_read_only
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['packages:28: dnf に --cacheonly が無い']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'packages:28: dnf に --cacheonly が無い'
+
+- []
++ ['packages:28: dnf に --cacheonly が無い']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.471s
+
+FAILED (failures=1)

@@ -1,0 +1,22 @@
+.....................F.......
+======================================================================
+FAIL: test_stderr_goes_through_display (tests.test_design_rules.R8DisplayTest.test_stderr_goes_through_display)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 1020, in test_stderr_goes_through_display
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['notices:80: stderr_tail を display を通さずに使[49 chars]ている']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'notices:80: stderr_tail を display を通さずに使っている'
+
+- []
++ ['notices:80: stderr_tail を display を通さずに使っている',
++  'notices:80: stderr_tail を display を通さずに使っている']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.395s
+
+FAILED (failures=1)

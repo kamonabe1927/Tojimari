@@ -1,0 +1,23 @@
+.....F.......................
+======================================================================
+FAIL: test_no_network_imports (tests.test_design_rules.R2NoNetworkTest.test_no_network_imports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 837, in test_no_network_imports
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['table:3: http.client を import している', 'ta[73 chars]ている']
+
+Second list contains 3 additional elements.
+First extra element 0:
+'table:3: http.client を import している'
+
+- []
++ ['table:3: http.client を import している',
++  'table:114: http.client.HTTPSConnection を使っている',
++  'table:114: http.client を使っている']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.441s
+
+FAILED (failures=1)

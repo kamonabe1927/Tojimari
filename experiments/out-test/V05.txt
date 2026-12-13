@@ -1,0 +1,21 @@
+.........F...................
+======================================================================
+FAIL: test_output_modules_do_not_reach_check_or_runner (tests.test_design_rules.R4OutputLayerTest.test_output_modules_do_not_reach_check_or_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_design_rules.py", line 883, in test_output_modules_do_not_reach_check_or_runner
+    self.assertEqual([], problems)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['jsonout から check に import で届く', 'jsonout から runner に import で届く']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'jsonout から check に import で届く'
+
+- []
++ ['jsonout から check に import で届く', 'jsonout から runner に import で届く']
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.495s
+
+FAILED (failures=1)
